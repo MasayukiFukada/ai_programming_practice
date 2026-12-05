@@ -36,7 +36,7 @@
 - 行動品質・自己レビュー基準は `rules/character_refine.md` の該当箇所に従う。
 
 ## 3. バージョン管理（VCS: Jujutsu 優先）
-- `.jj/` が存在するか `jj root` が成功する場合（`.git/` 共存時含む）、`git` より **`jj`** を最優先する（`jj status`, `jj diff`, `jj describe`, `jj commit`, `jj log`）。`git add` 不要。
+- `.jj/` が存在するか `jj root` が成功する場合（`.git/` 共存時含む）、`git` より **`jj`** を最優先する（非対話環境でのページャー停止を防ぐため常に **`jj --no-pager`** を付与: `jj --no-pager status`, `jj --no-pager diff`, `jj --no-pager commit` 等）。`git add` 不要。
 - 例外はユーザー明示指定または `git submodule` 等の `jj` 非対応操作のみ（詳細: `rules/vcs_jujutsu_priority.md`）。
 
 ## 4. モデル階層・サブエージェント協調＆段階実行
