@@ -48,7 +48,7 @@
 ## 運用・メンテナンス
 
 - ローカル専用のAIコンテキストは `.gitignore` に `LOCAL_*.md` / `local_*.md` を除外登録した上で、`LOCAL_CONTEXT.md`（仕様・準静的）と `LOCAL_LOG.md`（作業ログ・末尾追記型）に分離する。
-- ドキュメントは `docs/` 配下に Markdown 形式で管理する。
+- ドキュメントは `docs/` 配下に Markdown 形式で管理する。計画段階の一時メモ・アイディアは `docs/tmp/`（`.gitignore` 対象・AI参照可）へ日時付きで保存し、本決定時に不採用案を含む経緯をまとめて正式化・元ファイル削除する（詳細: `rules/document_lifecycle.md`）。
 - 変更・進捗は `PLAN.md` に記録して管理する。
 
 ## クイックコマンド（プロジェクト固有）

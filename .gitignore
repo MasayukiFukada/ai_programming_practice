@@ -3,8 +3,8 @@
 .env.*
 !.env.example
 
-# Temporary Reports and Work Logs
-docs/reports/tmp/
+# Temporary Documents, Ideas, and Brainstorm Logs (AI-readable, not committed)
+docs/tmp/
 
 # Database Backups (Single-file DBs)
 *.bak

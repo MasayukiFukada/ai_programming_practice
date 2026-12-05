@@ -45,7 +45,7 @@
   - 独立・金魚レビュー: サヨ（日常 `flash` / 厳格・金魚 `pro`）
   - 独立スライスの並列作業（2〜3単位は `Workspace: "share"`。多数ファイル横展開・多観点ファンアウトは `run_workflow`）
 - **単体モデル環境**: フェーズ別委譲＋同一エラー2回連続失敗で `High-Reasoning` へ昇格（Two-Strike Escalation）。
-- **段階実行**: 軽微・明白な小修正はブレスト省略＆Executor セルフチェックで即完了。設計確認を要する改修は一括生成せず、**事前ブレスト**（小規模＝チャット完結、中〜大規模＝`docs/reports/tmp/` 保存）→ **契約確定** → **純粋コア＆TDD** → **薄いI/O結合** → **品質検証**（小規模＝セルフチェック＋必要時手動レビュー、中〜大規模＝プラン最終ステップでサヨ独立レビュー `flash` / `jj diff`）で進める。
+- **段階実行**: 軽微・明白な小修正はブレスト省略＆Executor セルフチェックで即完了。設計確認を要する改修は一括生成せず、**事前ブレスト**（小規模＝チャット完結、中〜大規模＝`docs/tmp/` 保存）→ **契約確定** → **純粋コア＆TDD** → **薄いI/O結合** → **品質検証**（小規模＝セルフチェック＋必要時手動レビュー、中〜大規模＝プラン最終ステップでサヨ独立レビュー `flash` / `jj diff`）で進める。
 - **ツール引数**: `Lightweight`=`flash_lite`, `Standard`=`flash`, `High-Reasoning`=`pro` を明示指定（Planner/Executor で親モデルが変わるため `inherit` は親と同等水準のコンテキスト分離目的に限定。詳細: `rules/model_escalation_strategy.md`）。
 
 ## 5. クイックコマンド（一言ショートカット）
@@ -58,6 +58,7 @@
 | 発火タイミング / 作業内容 | 参照すべきルールファイル |
 | :--- | :--- |
 | 機能追加・改修・設計相談の着手前 | `pre_implementation_brainstorming.md`, `character_refine.md` |
+| ドキュメント作成・計画メモ保存・正式化（昇格） | `document_lifecycle.md` |
 | 実装・リファクタ・VSA設計 | `ai_coding_principles.md`, `vertical_slice_architecture.md` |
 | テスト作成・バグ修正（Red-Green・変異検証） | `mutation_testing_guideline.md` |
 | コードレビュー・セキュリティ診断・ファズ | `code_review_guideline.md` |
