@@ -15,6 +15,7 @@
 | **ミューテーションテスト**<br>(Mutation Testing) | **Stryker / Mutmut**<br>([stryker-mutator.io](https://stryker-mutator.io/)) | テストが通るだけでアサーションが空っぽの「無意味なテスト」を撲滅するため、AIがコードを一時的に反転させてテスト失敗を自己検証する。 | [`rules/mutation_testing_guideline.md`](../rules/mutation_testing_guideline.md)<br>[`rules/ai_coding_principles.md`](../rules/ai_coding_principles.md) |
 | **Jujutsu (`jj`)** | **Google / jj-vcs**<br>([github.com/jj-vcs/jj](https://github.com/jj-vcs/jj)) | 作業コピーの自動追跡、コミット前の柔軟な履歴書き換え、安全なアンドゥ（`jj undo`）による開発テンポの最大化。 | [`rules/vcs_jujutsu_priority.md`](../rules/vcs_jujutsu_priority.md) |
 | **Elephant-Goldfish Model (EGM)** | **Google**<br>([github.com/google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)) | 開発中のコンテキスト汚染と自己バイアスを排除する「金魚（ゼロコンテキスト・ステートレス）レビュー」と、契約とコードの乖離を検知する「Driftチェック」。 | [`rules/model_escalation_strategy.md`](../rules/model_escalation_strategy.md)<br>[`rules/code_review_guideline.md`](../rules/code_review_guideline.md)<br>[`rules/quick_commands.md`](../rules/quick_commands.md) |
+| **AI駆動開発実践ガイドブック (DS-930)** | **デジタル庁**<br>([digital.go.jp](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)) | 「作る手段と確かめる手段を分ける」品質保証、期待結果の人間確定、決定的手段とAI評価の分担、設定ファイル・権限・MCP連携の実践知を、政府調達固有部分を除いて個人開発へ転用する。 | [`rules/verification_gate_guideline.md`](../rules/verification_gate_guideline.md)<br>[`skills/scaffold_tdd/`](../skills/scaffold_tdd/) |
 | **Action-First (ADHDフレンドリー)** | **認知負荷低減設計** | 多すぎる選択肢や長文による意思決定疲労を防ぎ、Enterキー1回で押せる「2分以内の最小初手アクション」にタスクを極小化する。 | [`commands/i-have-adhd.toml`](../commands/i-have-adhd.toml)<br>[`rules/quick_commands.md`](../rules/quick_commands.md) |
 
 ---
@@ -38,3 +39,7 @@
 ### 4. ミューテーションテストの自律検証
 * **背景**: AIが自動生成したテストは、時に `expect(true).toBe(true)` や甘いモックによって「何が起きてもGreenになる空洞化テスト」になりがちです。
 * **本基盤でのアレンジ**: 重いCIツールを常時回す代わりに、レイカ（テスト担当）が「実装の境界値条件を一時的に書き換えて、意図通りRedになるか」をサンドボックス内で自律的に試行して証明するプロトコルを採用しています。
+
+### 5. AI駆動開発実践ガイドブック (DS-930)
+* **背景**: デジタル庁が2026年12月17日に公表した、AIを活用した政府情報システム開発の実践的指針。政府調達・ガバナンスが重心だが、第2部の実践例（設定ファイル運用、TDD、権限・サンドボックス、MCP連携、チェックリスト）は個人開発にも転用できる。
+* **本基盤でのアレンジ**: 既存の金魚レビュー（EGM）・ミューテーションテスト・安全ガードフックと重なる部分は既存資産を正とし、不足していた「期待結果は人間が確定する」「AI評価のみを品質ゲートにしない」「実装時に提示しないテスト」「外部連携の導入チェック」「ライセンス確認」を `rules/verification_gate_guideline.md` として補完した。
