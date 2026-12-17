@@ -61,6 +61,7 @@
 | ドキュメント作成・計画メモ保存・正式化（昇格） | `document_lifecycle.md` |
 | 実装・リファクタ・VSA設計 | `ai_coding_principles.md`, `vertical_slice_architecture.md` |
 | テスト作成・バグ修正（Red-Green・変異検証） | `mutation_testing_guideline.md` |
+| 検証ゲート・独立検証・外部連携（MCP等）導入 | `verification_gate_guideline.md` |
 | コードレビュー・セキュリティ診断・ファズ | `code_review_guideline.md` |
 | 大規模コードベースの探索・把握 | `repo_map_guideline.md` |
 | 30日超の空き作業開始 / コミット前監査 | `dependency_hygiene_and_audit.md` |
