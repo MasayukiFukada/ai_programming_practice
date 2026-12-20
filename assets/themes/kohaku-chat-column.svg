@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="khFadeL" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B527A" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#3B527A" stop-opacity="0.30"/>
+      <stop offset="82%" stop-color="#B8862B" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#B8862B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="khFadeR" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B8862B" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#B8862B" stop-opacity="0.30"/>
+      <stop offset="82%" stop-color="#3B527A" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#3B527A" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .mask-f { animation: maskF 20s ease-in-out infinite; transform-origin: 108px 124px; }
+      .gold-f { animation: goldF 14s ease-in-out infinite; }
+      .gold-fb { animation: goldF 18s ease-in-out infinite; animation-delay: -6s; }
+      @keyframes maskF {
+        0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+        50% { transform: translate(4px, -6px) rotate(-1deg); }
+      }
+      @keyframes goldF {
+        0%, 100% { opacity: 0.42; }
+        50% { opacity: 0.85; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <line x1="1.2%" y1="0%" x2="1.2%" y2="100%" stroke="url(#khFadeL)" stroke-width="1"/>
+  <line x1="98.8%" y1="0%" x2="98.8%" y2="100%" stroke="url(#khFadeR)" stroke-width="1"/>
+
+  <svg x="0.5%" y="2%" width="22%" height="26%" viewBox="0 0 220 260" preserveAspectRatio="xMinYMin meet">
+    <g class="mask-f" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 68 102 L 48 40 L 92 78 Q 108 72 124 78 L 168 40 L 148 102 C 158 134, 140 182, 108 202 C 76 182, 58 134, 68 102 Z" fill="#FDFBF6" fill-opacity="0.72" stroke="#3B527A" stroke-opacity="0.78" stroke-width="1.7"/>
+      <path d="M 60 60 L 74 84" stroke="#B84942" stroke-opacity="0.72" stroke-width="1.4"/>
+      <path d="M 156 60 L 142 84" stroke="#B84942" stroke-opacity="0.72" stroke-width="1.4"/>
+      <path d="M 80 124 Q 93 114 102 124" stroke="#3B527A" stroke-opacity="0.82" stroke-width="1.8"/>
+      <path d="M 114 124 Q 123 114 136 124" stroke="#3B527A" stroke-opacity="0.82" stroke-width="1.8"/>
+      <path d="M 101 98 Q 108 110 115 98" stroke="#B84942" stroke-opacity="0.74" stroke-width="1.4"/>
+      <circle cx="108" cy="180" r="2.8" fill="#3B527A" fill-opacity="0.82" stroke="none"/>
+      <path d="M 68 128 C 32 142, 22 178, 38 202" stroke="#B84942" stroke-opacity="0.70" stroke-width="1.5"/>
+    </g>
+  </svg>
+
+  <svg x="83%" y="3%" width="16%" height="18%" viewBox="0 0 160 180" preserveAspectRatio="xMaxYMin meet">
+    <g>
+      <rect class="gold-f" x="108" y="42" width="8" height="8" fill="#C99635" transform="rotate(24 112 46)"/>
+      <rect class="gold-fb" x="68" y="92" width="6.5" height="6.5" fill="#B84942" transform="rotate(42 71.25 95.25)"/>
+      <circle class="gold-f" cx="128" cy="118" r="3" fill="#3B527A"/>
+    </g>
+  </svg>
+
+  <svg x="1%" y="78%" width="16%" height="18%" viewBox="0 0 160 180" preserveAspectRatio="xMinYMax meet">
+    <g>
+      <rect class="gold-fb" x="44" y="100" width="8" height="8" fill="#C99635" transform="rotate(18 48 104)"/>
+      <rect class="gold-f" x="92" y="132" width="6" height="6" fill="#3B527A" transform="rotate(34 95 135)"/>
+      <rect class="gold-fb" x="62" y="56" width="5.5" height="5.5" fill="#B84942" transform="rotate(28 64.75 58.75)"/>
+    </g>
+  </svg>
+
+  <svg x="77.5%" y="70%" width="22%" height="26%" viewBox="0 0 220 260" preserveAspectRatio="xMaxYMax meet">
+    <g fill="none">
+      <circle cx="136" cy="156" r="70" stroke="#3B527A" stroke-opacity="0.62" stroke-width="1.5"/>
+      <circle cx="136" cy="156" r="88" stroke="#B8862B" stroke-opacity="0.66" stroke-width="1.4"/>
+      <path d="M 48 214 A 48 48 0 0 1 144 214" stroke="#3B527A" stroke-opacity="0.56" stroke-width="1.4"/>
+      <path d="M 96 214 A 48 48 0 0 1 192 214" stroke="#3B527A" stroke-opacity="0.56" stroke-width="1.4"/>
+      <path d="M 72 232 A 48 48 0 0 1 168 232" stroke="#B8862B" stroke-opacity="0.62" stroke-width="1.4"/>
+    </g>
+    <rect class="gold-f" x="72" y="88" width="7" height="7" fill="#C99635" transform="rotate(22 75.5 91.5)"/>
+  </svg>
+</svg>

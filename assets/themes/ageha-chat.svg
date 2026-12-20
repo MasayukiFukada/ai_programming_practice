@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="agTop" cx="22%" cy="18%" r="52%">
+      <stop offset="0%" stop-color="#F08CA8" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#D97A9B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="agMid" cx="76%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#F2C97D" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#C89E56" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="agBot" cx="32%" cy="86%" r="48%">
+      <stop offset="0%" stop-color="#8FD3F4" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#6DA8C9" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .breathe { animation: breathe 18s ease-in-out infinite; }
+      .breathe-b { animation: breathe 20s ease-in-out infinite; animation-delay: -7s; }
+      .twk-a { animation: twk 12s ease-in-out infinite; }
+      .twk-b { animation: twk 15s ease-in-out infinite; animation-delay: -5s; }
+      .drift { animation: drift 19s ease-in-out infinite; }
+      @keyframes breathe {
+        0%, 100% { opacity: 0.78; }
+        50% { opacity: 1; }
+      }
+      @keyframes twk {
+        0%, 100% { opacity: 0.30; }
+        50% { opacity: 0.65; }
+      }
+      @keyframes drift {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(6px, -8px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#141216"/>
+  <g class="breathe">
+    <rect width="1200" height="1200" fill="url(#agTop)"/>
+    <rect width="1200" height="1200" fill="url(#agMid)"/>
+  </g>
+  <rect class="breathe-b" width="1200" height="1200" fill="url(#agBot)"/>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M -40 240 Q 420 460 660 620 T 1260 980" stroke="#F08CA8" stroke-opacity="0.16" stroke-width="1.2"/>
+    <path d="M 1240 160 Q 780 420 520 680 T -40 1040" stroke="#F2C97D" stroke-opacity="0.15" stroke-width="1.1"/>
+  </g>
+
+  <g class="drift">
+    <circle class="twk-a" cx="240" cy="190" r="2.2" fill="#F2C97D"/>
+    <circle class="twk-b" cx="510" cy="140" r="1.8" fill="#F08CA8"/>
+    <circle class="twk-a" cx="890" cy="210" r="2.4" fill="#8FD3F4"/>
+    <circle class="twk-b" cx="380" cy="430" r="1.9" fill="#F08CA8"/>
+    <circle class="twk-a" cx="720" cy="390" r="2.1" fill="#F2C97D"/>
+    <circle class="twk-b" cx="980" cy="540" r="2.0" fill="#F08CA8"/>
+    <circle class="twk-a" cx="290" cy="720" r="2.3" fill="#8FD3F4"/>
+    <circle class="twk-b" cx="610" cy="760" r="1.8" fill="#F2C97D"/>
+    <circle class="twk-a" cx="860" cy="880" r="2.2" fill="#F08CA8"/>
+    <circle class="twk-b" cx="440" cy="1020" r="2.0" fill="#F2C97D"/>
+    <circle class="twk-a" cx="1020" cy="1040" r="1.9" fill="#8FD3F4"/>
+    <circle class="twk-b" cx="160" cy="960" r="2.1" fill="#F08CA8"/>
+  </g>
+</svg>

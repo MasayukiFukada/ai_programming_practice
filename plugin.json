@@ -1,0 +1,11 @@
+{
+  "name": "ai-programming-practice",
+  "displayName": "AI Programming Practice",
+  "description": "AI-driven development rules, persona skills, and 5 character UI themes (Ageha, Reika, Sayo, Kohaku, Nayuta) with subtle animated SVG wallpapers.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "現在の変更をサヨにレビューしてもらって",
+    "この機能の設計を事前ブレストで整理して",
+    "テストと品質ゲートを確認して"
+  ]
+}

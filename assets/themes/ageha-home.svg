@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glowRose" cx="22%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#F08CA8" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#D97A9B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="80%" cy="22%" r="44%">
+      <stop offset="0%" stop-color="#F2C97D" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#C89E56" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAqua" cx="52%" cy="10%" r="40%">
+      <stop offset="0%" stop-color="#8FD3F4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#141216" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F08CA8" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#F2C97D" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8FD3F4" stop-opacity="0.45"/>
+    </linearGradient>
+    <style>
+      .breathe {
+        animation: breathe 14s ease-in-out infinite;
+        transform-origin: center;
+      }
+      .float-left {
+        animation: floatSlow 16s ease-in-out infinite;
+        transform-origin: 270px 230px;
+      }
+      .float-right {
+        animation: floatAlt 19s ease-in-out infinite;
+        transform-origin: 1320px 210px;
+      }
+      .twinkle-a {
+        animation: twinkle 10s ease-in-out infinite;
+      }
+      .twinkle-b {
+        animation: twinkle 13s ease-in-out infinite;
+        animation-delay: -4s;
+      }
+      @keyframes breathe {
+        0%, 100% { opacity: 0.85; }
+        50% { opacity: 1; }
+      }
+      @keyframes floatSlow {
+        0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+        50% { transform: translate(8px, -12px) rotate(-3deg); }
+      }
+      @keyframes floatAlt {
+        0%, 100% { transform: translate(0, 0) rotate(12deg) scale(0.86); }
+        50% { transform: translate(-10px, -9px) rotate(6deg) scale(0.88); }
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.25; }
+        50% { opacity: 0.9; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#141216"/>
+  <g class="breathe">
+    <rect width="1600" height="900" fill="url(#glowRose)"/>
+    <rect width="1600" height="900" fill="url(#glowGold)"/>
+    <rect width="1600" height="900" fill="url(#glowAqua)"/>
+  </g>
+
+  <g fill="none" stroke="#F2C97D" stroke-opacity="0.16" stroke-width="1">
+    <path d="M 80 420 Q 420 120 790 250 T 1520 190"/>
+    <path d="M 140 500 Q 560 220 960 320 T 1500 280" stroke="#F08CA8" stroke-opacity="0.14"/>
+  </g>
+
+  <g class="float-left" fill="none" stroke="url(#wingGrad)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 270 230 C 235 160, 155 125, 130 165 C 110 198, 165 245, 255 240" stroke-width="1.6"/>
+    <path d="M 270 230 C 305 160, 385 125, 410 165 C 430 198, 375 245, 285 240" stroke-width="1.6"/>
+    <path d="M 262 246 C 215 258, 178 296, 194 334 C 206 362, 236 336, 256 300 C 258 318, 252 342, 244 358" stroke-width="1.4"/>
+    <path d="M 278 246 C 325 258, 362 296, 346 334 C 334 362, 304 336, 284 300 C 282 318, 288 342, 296 358" stroke-width="1.4"/>
+    <path d="M 270 212 L 270 278" stroke-width="1.3" stroke="#F2C97D"/>
+    <path d="M 268 212 Q 252 182 238 176" stroke-width="1" stroke="#F2C97D"/>
+    <path d="M 272 212 Q 288 182 302 176" stroke-width="1" stroke="#F2C97D"/>
+    <path d="M 230 198 Q 186 178 162 192" stroke-width="0.9" stroke-opacity="0.55"/>
+    <path d="M 310 198 Q 354 178 378 192" stroke-width="0.9" stroke-opacity="0.55"/>
+    <circle cx="174" cy="176" r="3" fill="#F2C97D" fill-opacity="0.65" stroke="none"/>
+    <circle cx="366" cy="176" r="3" fill="#F2C97D" fill-opacity="0.65" stroke="none"/>
+  </g>
+
+  <g class="float-right" fill="none" stroke="url(#wingGrad)" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72">
+    <path d="M 1320 210 C 1290 154, 1226 130, 1206 162 C 1190 188, 1236 226, 1308 220" stroke-width="1.4"/>
+    <path d="M 1320 210 C 1350 154, 1414 130, 1434 162 C 1450 188, 1404 226, 1332 220" stroke-width="1.4"/>
+    <path d="M 1314 224 C 1278 234, 1252 264, 1264 294 C 1274 316, 1296 296, 1310 268" stroke-width="1.2"/>
+    <path d="M 1326 224 C 1362 234, 1388 264, 1376 294 C 1366 316, 1344 296, 1330 268" stroke-width="1.2"/>
+    <path d="M 1320 198 L 1320 250" stroke-width="1.1" stroke="#F2C97D"/>
+  </g>
+
+  <g fill="#F2C97D">
+    <circle class="twinkle-a" cx="430" cy="145" r="2.2"/>
+    <circle class="twinkle-b" cx="560" cy="240" r="1.6" fill="#F08CA8"/>
+    <circle class="twinkle-a" cx="720" cy="110" r="1.8"/>
+    <circle class="twinkle-b" cx="940" cy="175" r="2.1" fill="#8FD3F4"/>
+    <circle class="twinkle-a" cx="1120" cy="128" r="1.7"/>
+    <circle class="twinkle-b" cx="1210" cy="315" r="2.0" fill="#F08CA8"/>
+    <circle class="twinkle-a" cx="1430" cy="340" r="1.6"/>
+    <circle class="twinkle-b" cx="385" cy="360" r="1.8"/>
+    <circle class="twinkle-a" cx="620" cy="310" r="1.4"/>
+    <circle class="twinkle-b" cx="1040" cy="265" r="1.5" fill="#F08CA8"/>
+    <circle class="twinkle-a" cx="195" cy="96" r="1.7"/>
+    <circle class="twinkle-b" cx="1390" cy="92" r="2.0"/>
+  </g>
+
+  <g class="twinkle-a" fill="#F2C97D" fill-opacity="0.75">
+    <path d="M 490 190 L 492.5 198 L 500.5 200.5 L 492.5 203 L 490 211 L 487.5 203 L 479.5 200.5 L 487.5 198 Z"/>
+    <path d="M 1150 220 L 1152 226 L 1158 228 L 1152 230 L 1150 236 L 1148 230 L 1142 228 L 1148 226 Z" fill="#F08CA8"/>
+  </g>
+</svg>

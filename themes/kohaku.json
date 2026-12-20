@@ -1,0 +1,62 @@
+{
+  "id": "kohaku",
+  "label": "Kohaku (コハク)",
+  "mode": "light",
+  "seeds": {
+    "background": "#F8F4EC",
+    "foreground": "#242B3A",
+    "primary": "#3B527A",
+    "primaryForeground": "#FDFBF6",
+    "codeForeground": "#8E5A10",
+    "sidebar": "#EFE9DC",
+    "card": "#FDFBF6",
+    "homeGlow": "#D4A14636",
+    "border": "#3B527A22",
+    "cardBorder": "#B8862B2B",
+    "link": "#325287",
+    "success": "#376E59",
+    "warning": "#946010",
+    "error": "#B03936",
+    "sidebarStrong": "#E6DEC9",
+    "cardStrong": "#F4EEE1",
+    "borderStrong": "#3B527A4A",
+    "cardBorderStrong": "#B8862B54"
+  },
+  "syntax": {
+    "comment": "#6D7382",
+    "punctuation": "#525B6E",
+    "property": "#8E5A10",
+    "deleted": "#B03936",
+    "inserted": "#376E59",
+    "tag": "#B03936",
+    "constant": "#946010",
+    "number": "#946010",
+    "string": "#376E59",
+    "attrName": "#8E5A10",
+    "builtin": "#325287",
+    "operator": "#525B6E",
+    "variable": "#242B3A",
+    "attrValue": "#376E59",
+    "keyword": "#3B527A",
+    "function": "#325287",
+    "className": "#8E5A10",
+    "regex": "#8C4568"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/themes/kohaku-home.svg",
+      "rendering": "auto",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/themes/kohaku-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.65
+    },
+    "chatColumn": {
+      "src": "assets/themes/kohaku-chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.55
+    }
+  }
+}

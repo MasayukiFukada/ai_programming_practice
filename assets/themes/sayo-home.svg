@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="auroraCyan" cx="22%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#7DD8E8" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#60A8D8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraLav" cx="76%" cy="22%" r="46%">
+      <stop offset="0%" stop-color="#C4A7FF" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#FF85B3" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraLemon" cx="50%" cy="12%" r="36%">
+      <stop offset="0%" stop-color="#F5DC84" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .twinkle-1 { animation: twinkle 10s ease-in-out infinite; }
+      .twinkle-2 { animation: twinkle 13s ease-in-out infinite; animation-delay: -4s; }
+      .twinkle-3 { animation: twinkle 15s ease-in-out infinite; animation-delay: -8s; }
+      .orbit { animation: orbitDrift 22s ease-in-out infinite; transform-origin: 800px 230px; }
+      .moon { animation: moonFloat 16s ease-in-out infinite; }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.28; }
+        50% { opacity: 0.95; }
+      }
+      @keyframes orbitDrift {
+        0%, 100% { transform: rotate(-2deg); }
+        50% { transform: rotate(2deg); }
+      }
+      @keyframes moonFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#121420"/>
+  <rect width="1600" height="900" fill="url(#auroraCyan)"/>
+  <rect width="1600" height="900" fill="url(#auroraLav)"/>
+  <rect width="1600" height="900" fill="url(#auroraLemon)"/>
+
+  <g class="orbit" fill="none" stroke-width="1">
+    <ellipse cx="800" cy="230" rx="560" ry="120" stroke="#7DD8E8" stroke-opacity="0.16" transform="rotate(-6 800 230)"/>
+    <ellipse cx="800" cy="240" rx="640" ry="150" stroke="#C4A7FF" stroke-opacity="0.12" stroke-dasharray="6 10" transform="rotate(4 800 240)"/>
+  </g>
+
+  <g class="moon">
+    <path d="M 1295 145 A 54 54 0 1 0 1352 222 A 42 42 0 1 1 1295 145 Z" fill="none" stroke="#F5DC84" stroke-opacity="0.7" stroke-width="1.5"/>
+    <path d="M 1295 145 A 54 54 0 1 0 1352 222 A 42 42 0 1 1 1295 145 Z" fill="#F5DC84" fill-opacity="0.08"/>
+  </g>
+
+  <g>
+    <path class="twinkle-1" d="M 285 155 L 292 182 L 319 189 L 292 196 L 285 223 L 278 196 L 251 189 L 278 182 Z" fill="#7DD8E8" fill-opacity="0.78"/>
+    <path class="twinkle-2" d="M 355 245 L 359 260 L 374 264 L 359 268 L 355 283 L 351 268 L 336 264 L 351 260 Z" fill="#FF85B3" fill-opacity="0.72"/>
+    <path class="twinkle-3" d="M 1190 250 L 1195 270 L 1215 275 L 1195 280 L 1190 300 L 1185 280 L 1165 275 L 1185 270 Z" fill="#C4A7FF" fill-opacity="0.78"/>
+    <path class="twinkle-1" d="M 520 112 L 524 126 L 538 130 L 524 134 L 520 148 L 516 134 L 502 130 L 516 126 Z" fill="#F5DC84" fill-opacity="0.7"/>
+    <path class="twinkle-2" d="M 1050 110 L 1053 122 L 1065 125 L 1053 128 L 1050 140 L 1047 128 L 1035 125 L 1047 122 Z" fill="#7DD8E8" fill-opacity="0.7"/>
+  </g>
+
+  <g fill="#ECEEF8">
+    <circle class="twinkle-2" cx="165" cy="110" r="2.2" fill="#C4A7FF"/>
+    <circle class="twinkle-3" cx="215" cy="300" r="1.7" fill="#F5DC84"/>
+    <circle class="twinkle-1" cx="445" cy="285" r="1.9" fill="#7DD8E8"/>
+    <circle class="twinkle-2" cx="655" cy="160" r="1.6"/>
+    <circle class="twinkle-3" cx="905" cy="115" r="2.0" fill="#FF85B3"/>
+    <circle class="twinkle-1" cx="1115" cy="185" r="1.8" fill="#F5DC84"/>
+    <circle class="twinkle-2" cx="1410" cy="305" r="2.1" fill="#7DD8E8"/>
+    <circle class="twinkle-3" cx="1465" cy="118" r="1.7" fill="#C4A7FF"/>
+    <circle class="twinkle-1" cx="760" cy="255" r="1.5" fill="#7DD8E8"/>
+  </g>
+</svg>

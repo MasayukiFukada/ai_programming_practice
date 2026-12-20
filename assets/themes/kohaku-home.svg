@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="washIndigo" cx="22%" cy="20%" r="48%">
+      <stop offset="0%" stop-color="#3B527A" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#6B82A8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F8F4EC" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="washAmber" cx="80%" cy="22%" r="44%">
+      <stop offset="0%" stop-color="#D4A146" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#E5C88B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F8F4EC" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="washVermilion" cx="70%" cy="10%" r="32%">
+      <stop offset="0%" stop-color="#C85C54" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#F8F4EC" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .gold-shimmer { animation: shimmer 14s ease-in-out infinite; }
+      .gold-shimmer-b { animation: shimmer 18s ease-in-out infinite; animation-delay: -6s; }
+      .mask-float { animation: maskFloat 20s ease-in-out infinite; transform-origin: 1290px 235px; }
+      @keyframes shimmer {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 0.88; }
+      }
+      @keyframes maskFloat {
+        0%, 100% { transform: translate(0, 0) rotate(5deg); }
+        50% { transform: translate(-6px, -8px) rotate(2deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#F8F4EC"/>
+  <rect width="1600" height="900" fill="url(#washIndigo)"/>
+  <rect width="1600" height="900" fill="url(#washAmber)"/>
+  <rect width="1600" height="900" fill="url(#washVermilion)"/>
+
+  <g fill="none" stroke="#3B527A" stroke-opacity="0.16" stroke-width="1">
+    <circle cx="240" cy="230" r="145"/>
+    <circle cx="240" cy="230" r="175" stroke="#B8862B" stroke-opacity="0.18"/>
+    <path d="M 80 340 A 90 90 0 0 1 260 340" stroke-opacity="0.14"/>
+    <path d="M 170 340 A 90 90 0 0 1 350 340" stroke-opacity="0.14"/>
+    <path d="M 125 368 A 90 90 0 0 1 305 368" stroke="#B8862B" stroke-opacity="0.16"/>
+  </g>
+
+  <g fill="none" stroke="#3B527A" stroke-opacity="0.15" stroke-width="1">
+    <path d="M 520 120 Q 800 40 1080 120"/>
+    <path d="M 600 155 Q 800 95 1000 155" stroke="#B8862B" stroke-opacity="0.18"/>
+  </g>
+
+  <g class="mask-float" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 1245 190 L 1222 118 L 1272 162 Q 1290 156 1308 162 L 1358 118 L 1335 190 C 1346 225, 1326 278, 1290 302 C 1254 278, 1234 225, 1245 190 Z" fill="#FDFBF6" fill-opacity="0.62" stroke="#3B527A" stroke-opacity="0.58" stroke-width="1.5"/>
+    <path d="M 1236 142 L 1252 168" stroke="#B84942" stroke-opacity="0.55" stroke-width="1.2"/>
+    <path d="M 1344 142 L 1328 168" stroke="#B84942" stroke-opacity="0.55" stroke-width="1.2"/>
+    <path d="M 1258 214 Q 1272 204 1282 214" stroke="#3B527A" stroke-opacity="0.72" stroke-width="1.6"/>
+    <path d="M 1298 214 Q 1308 204 1322 214" stroke="#3B527A" stroke-opacity="0.72" stroke-width="1.6"/>
+    <path d="M 1282 184 Q 1290 198 1298 184" stroke="#B84942" stroke-opacity="0.62" stroke-width="1.2"/>
+    <path d="M 1256 236 C 1266 244, 1274 256, 1278 270" stroke="#B84942" stroke-opacity="0.48" stroke-width="1.1"/>
+    <path d="M 1324 236 C 1314 244, 1306 256, 1302 270" stroke="#B84942" stroke-opacity="0.48" stroke-width="1.1"/>
+    <circle cx="1290" cy="278" r="2.6" fill="#3B527A" fill-opacity="0.72" stroke="none"/>
+    <path d="M 1244 218 C 1202 232, 1188 270, 1205 298 C 1218 318, 1248 314, 1256 292" stroke="#B84942" stroke-opacity="0.52" stroke-width="1.3"/>
+  </g>
+
+  <g fill="#C99635">
+    <rect class="gold-shimmer" x="455" y="165" width="7" height="7" transform="rotate(24 458.5 168.5)"/>
+    <rect class="gold-shimmer-b" x="595" y="255" width="5" height="5" transform="rotate(42 597.5 257.5)" fill="#B84942"/>
+    <rect class="gold-shimmer" x="975" y="195" width="6" height="6" transform="rotate(15 978 198)"/>
+    <rect class="gold-shimmer-b" x="1115" y="128" width="5" height="5" transform="rotate(35 1117.5 130.5)"/>
+    <rect class="gold-shimmer" x="385" y="102" width="5" height="5" transform="rotate(20 387.5 104.5)"/>
+    <rect class="gold-shimmer-b" x="1425" y="325" width="6" height="6" transform="rotate(30 1428 328)"/>
+    <circle class="gold-shimmer" cx="725" cy="215" r="2.4" fill="#3B527A"/>
+    <circle class="gold-shimmer-b" cx="875" cy="145" r="2.1"/>
+  </g>
+</svg>

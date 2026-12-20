@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="syTop" cx="22%" cy="18%" r="54%">
+      <stop offset="0%" stop-color="#7DD8E8" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#5AA2C8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="syMid" cx="76%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#C4A7FF" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#8A6ED8" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="syBot" cx="36%" cy="84%" r="48%">
+      <stop offset="0%" stop-color="#FF85B3" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#B85680" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#121420" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .aurora { animation: aurora 19s ease-in-out infinite; }
+      .aurora-b { animation: aurora 22s ease-in-out infinite; animation-delay: -9s; }
+      .twk-a { animation: twk 11s ease-in-out infinite; }
+      .twk-b { animation: twk 15s ease-in-out infinite; animation-delay: -5s; }
+      @keyframes aurora {
+        0%, 100% { opacity: 0.78; }
+        50% { opacity: 1; }
+      }
+      @keyframes twk {
+        0%, 100% { opacity: 0.30; }
+        50% { opacity: 0.65; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#121420"/>
+  <g class="aurora">
+    <rect width="1200" height="1200" fill="url(#syTop)"/>
+    <rect width="1200" height="1200" fill="url(#syMid)"/>
+  </g>
+  <rect class="aurora-b" width="1200" height="1200" fill="url(#syBot)"/>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M -60 220 Q 440 420 700 620 T 1260 940" stroke="#7DD8E8" stroke-opacity="0.16" stroke-width="1.2"/>
+    <path d="M 1260 180 Q 740 420 480 680 T -60 1000" stroke="#C4A7FF" stroke-opacity="0.15" stroke-width="1.1" stroke-dasharray="6 10"/>
+  </g>
+
+  <g>
+    <circle class="twk-a" cx="210" cy="170" r="2.2" fill="#7DD8E8"/>
+    <circle class="twk-b" cx="480" cy="150" r="1.9" fill="#F5DC84"/>
+    <circle class="twk-a" cx="840" cy="200" r="2.3" fill="#C4A7FF"/>
+    <circle class="twk-b" cx="1010" cy="340" r="1.9" fill="#FF85B3"/>
+    <circle class="twk-a" cx="350" cy="430" r="2.0" fill="#F5DC84"/>
+    <circle class="twk-b" cx="680" cy="460" r="1.8" fill="#7DD8E8"/>
+    <circle class="twk-a" cx="260" cy="690" r="2.2" fill="#C4A7FF"/>
+    <circle class="twk-b" cx="560" cy="740" r="1.8" fill="#FF85B3"/>
+    <circle class="twk-a" cx="920" cy="720" r="2.1" fill="#F5DC84"/>
+    <circle class="twk-b" cx="410" cy="980" r="2.0" fill="#7DD8E8"/>
+    <circle class="twk-a" cx="760" cy="1020" r="2.2" fill="#C4A7FF"/>
+    <circle class="twk-b" cx="1040" cy="950" r="1.9" fill="#FF85B3"/>
+  </g>
+</svg>

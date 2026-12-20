@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="rkTop" cx="20%" cy="20%" r="54%">
+      <stop offset="0%" stop-color="#8EB4CC" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#B6CEE0" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FAF7F2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rkMid" cx="78%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#E5B8B4" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#EED4CF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FAF7F2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rkBot" cx="34%" cy="84%" r="50%">
+      <stop offset="0%" stop-color="#B9CCB8" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#D4E0D2" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FAF7F2" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .wash-a { animation: wash 18s ease-in-out infinite; }
+      .wash-b { animation: wash 20s ease-in-out infinite; animation-delay: -8s; }
+      .petal-a { animation: pFloat 16s ease-in-out infinite; }
+      .petal-b { animation: pFloat 20s ease-in-out infinite; animation-delay: -6s; }
+      @keyframes wash {
+        0%, 100% { opacity: 0.80; }
+        50% { opacity: 1; }
+      }
+      @keyframes pFloat {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.32; }
+        50% { transform: translate(8px, -10px) rotate(16deg); opacity: 0.62; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#FAF7F2"/>
+  <g class="wash-a">
+    <rect width="1200" height="1200" fill="url(#rkTop)"/>
+    <rect width="1200" height="1200" fill="url(#rkMid)"/>
+  </g>
+  <rect class="wash-b" width="1200" height="1200" fill="url(#rkBot)"/>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M -30 300 Q 380 420 620 610 T 1240 900" stroke="#856857" stroke-opacity="0.14" stroke-width="1.2"/>
+    <path d="M 1230 220 Q 820 460 540 650 T -30 960" stroke="#4E6E85" stroke-opacity="0.14" stroke-width="1.1"/>
+  </g>
+
+  <g>
+    <path class="petal-a" d="M 270 180 C 282 168, 296 174, 290 189 C 280 195, 266 190, 270 180 Z" fill="#E5B8B4"/>
+    <path class="petal-b" d="M 860 190 C 871 179, 884 185, 878 198 C 869 204, 856 199, 860 190 Z" fill="#B6CEE0"/>
+    <path class="petal-a" d="M 520 360 C 530 350, 542 355, 537 368 C 529 373, 517 369, 520 360 Z" fill="#D5A68E"/>
+    <path class="petal-b" d="M 940 520 C 952 508, 966 514, 960 529 C 950 535, 936 530, 940 520 Z" fill="#B9CCB8"/>
+    <path class="petal-a" d="M 320 680 C 331 669, 344 675, 338 688 C 329 694, 316 689, 320 680 Z" fill="#B6CEE0"/>
+    <path class="petal-b" d="M 740 770 C 751 759, 764 765, 758 778 C 749 784, 736 779, 740 770 Z" fill="#E5B8B4"/>
+    <path class="petal-a" d="M 460 980 C 470 970, 482 975, 477 988 C 469 993, 457 989, 460 980 Z" fill="#B9CCB8"/>
+    <path class="petal-b" d="M 960 960 C 971 949, 984 955, 978 968 C 969 974, 956 969, 960 960 Z" fill="#D5A68E"/>
+  </g>
+</svg>

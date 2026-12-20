@@ -1,0 +1,62 @@
+{
+  "id": "nayuta",
+  "label": "Nayuta (ナユタ)",
+  "mode": "dark",
+  "seeds": {
+    "background": "#121413",
+    "foreground": "#E4EAE5",
+    "primary": "#8BD66B",
+    "primaryForeground": "#0E140D",
+    "codeForeground": "#9CE082",
+    "sidebar": "#0D0F0E",
+    "card": "#1A1D1B",
+    "homeGlow": "#8BD66B2E",
+    "border": "#8BD66B22",
+    "cardBorder": "#A3B3A824",
+    "link": "#7BC8D8",
+    "success": "#8BD66B",
+    "warning": "#E2C275",
+    "error": "#E87D7D",
+    "sidebarStrong": "#080A09",
+    "cardStrong": "#222623",
+    "borderStrong": "#8BD66B4A",
+    "cardBorderStrong": "#A3B3A84D"
+  },
+  "syntax": {
+    "comment": "#8B998E",
+    "punctuation": "#A8B5AB",
+    "property": "#9CE082",
+    "deleted": "#E87D7D",
+    "inserted": "#8BD66B",
+    "tag": "#7BC8D8",
+    "constant": "#E2C275",
+    "number": "#E2C275",
+    "string": "#9CE082",
+    "attrName": "#B4D9A0",
+    "builtin": "#7BC8D8",
+    "operator": "#A8B5AB",
+    "variable": "#E4EAE5",
+    "attrValue": "#9CE082",
+    "keyword": "#8BD66B",
+    "function": "#7BC8D8",
+    "className": "#E2C275",
+    "regex": "#D4A4E0"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/themes/nayuta-home.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chat": {
+      "src": "assets/themes/nayuta-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.62
+    },
+    "chatColumn": {
+      "src": "assets/themes/nayuta-chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.58
+    }
+  }
+}

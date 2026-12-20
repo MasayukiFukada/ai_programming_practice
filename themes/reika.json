@@ -1,0 +1,62 @@
+{
+  "id": "reika",
+  "label": "Reika (レイカ)",
+  "mode": "light",
+  "seeds": {
+    "background": "#FAF7F2",
+    "foreground": "#3A2F2A",
+    "primary": "#4E6E85",
+    "primaryForeground": "#FFFDF9",
+    "codeForeground": "#85523B",
+    "sidebar": "#F2ECE3",
+    "card": "#FFFDF9",
+    "homeGlow": "#8EB4CC33",
+    "border": "#8A736324",
+    "cardBorder": "#4E6E8529",
+    "link": "#426782",
+    "success": "#3F6F56",
+    "warning": "#946118",
+    "error": "#B04250",
+    "sidebarStrong": "#EAE1D5",
+    "cardStrong": "#F7F1E7",
+    "borderStrong": "#8A73634D",
+    "cardBorderStrong": "#4E6E8552"
+  },
+  "syntax": {
+    "comment": "#7D6F66",
+    "punctuation": "#6B5B51",
+    "property": "#85523B",
+    "deleted": "#B04250",
+    "inserted": "#3F6F56",
+    "tag": "#9E4B5E",
+    "constant": "#946118",
+    "number": "#946118",
+    "string": "#3F6F56",
+    "attrName": "#85523B",
+    "builtin": "#426782",
+    "operator": "#6E5868",
+    "variable": "#3A2F2A",
+    "attrValue": "#3F6F56",
+    "keyword": "#8E4968",
+    "function": "#426782",
+    "className": "#7D5438",
+    "regex": "#6F538C"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/themes/reika-home.svg",
+      "rendering": "auto",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/themes/reika-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.65
+    },
+    "chatColumn": {
+      "src": "assets/themes/reika-chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.55
+    }
+  }
+}

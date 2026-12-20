@@ -1,0 +1,62 @@
+{
+  "id": "sayo",
+  "label": "Sayo (サヨ)",
+  "mode": "dark",
+  "seeds": {
+    "background": "#121420",
+    "foreground": "#ECEEF8",
+    "primary": "#7DD8E8",
+    "primaryForeground": "#10131F",
+    "codeForeground": "#E5A9E8",
+    "sidebar": "#0E101A",
+    "card": "#1A1D2E",
+    "homeGlow": "#9E8CFC38",
+    "border": "#9E8CFC26",
+    "cardBorder": "#7DD8E829",
+    "link": "#8AC4FF",
+    "success": "#8BE0B8",
+    "warning": "#F5DC84",
+    "error": "#FF7AA2",
+    "sidebarStrong": "#090B12",
+    "cardStrong": "#21253B",
+    "borderStrong": "#9E8CFC4F",
+    "cardBorderStrong": "#7DD8E854"
+  },
+  "syntax": {
+    "comment": "#8E94B8",
+    "punctuation": "#B5BCE0",
+    "property": "#7DD8E8",
+    "deleted": "#FF7AA2",
+    "inserted": "#8BE0B8",
+    "tag": "#FF85B3",
+    "constant": "#F5DC84",
+    "number": "#F5DC84",
+    "string": "#8BE0B8",
+    "attrName": "#C4A7FF",
+    "builtin": "#7DD8E8",
+    "operator": "#D8B4F8",
+    "variable": "#ECEEF8",
+    "attrValue": "#8BE0B8",
+    "keyword": "#C4A7FF",
+    "function": "#8AC4FF",
+    "className": "#F5DC84",
+    "regex": "#FF85B3"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/themes/sayo-home.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chat": {
+      "src": "assets/themes/sayo-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.62
+    },
+    "chatColumn": {
+      "src": "assets/themes/sayo-chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.58
+    }
+  }
+}

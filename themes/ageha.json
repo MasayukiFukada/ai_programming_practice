@@ -1,0 +1,62 @@
+{
+  "id": "ageha",
+  "label": "Ageha (アゲハ)",
+  "mode": "dark",
+  "seeds": {
+    "background": "#141216",
+    "foreground": "#F3ECF0",
+    "primary": "#F08CA8",
+    "primaryForeground": "#181014",
+    "codeForeground": "#F2C97D",
+    "sidebar": "#100E12",
+    "card": "#1D1A21",
+    "homeGlow": "#F08CA833",
+    "border": "#F2C97D24",
+    "cardBorder": "#F08CA828",
+    "link": "#8FD3F4",
+    "success": "#86D9A8",
+    "warning": "#F2C97D",
+    "error": "#F7768E",
+    "sidebarStrong": "#0B090D",
+    "cardStrong": "#242029",
+    "borderStrong": "#F2C97D4A",
+    "cardBorderStrong": "#F08CA852"
+  },
+  "syntax": {
+    "comment": "#9E909A",
+    "punctuation": "#C7B8C2",
+    "property": "#F2C97D",
+    "deleted": "#F7768E",
+    "inserted": "#86D9A8",
+    "tag": "#F08CA8",
+    "constant": "#F5B084",
+    "number": "#F5B084",
+    "string": "#9CE2B8",
+    "attrName": "#F2C97D",
+    "builtin": "#8FD3F4",
+    "operator": "#E0B0C4",
+    "variable": "#F3ECF0",
+    "attrValue": "#9CE2B8",
+    "keyword": "#F08CA8",
+    "function": "#8FD3F4",
+    "className": "#F2C97D",
+    "regex": "#D9A7F0"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/themes/ageha-home.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chat": {
+      "src": "assets/themes/ageha-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.62
+    },
+    "chatColumn": {
+      "src": "assets/themes/ageha-chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.58
+    }
+  }
+}
