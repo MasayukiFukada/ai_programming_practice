@@ -68,5 +68,6 @@
 | `.aiignore` 未導入・巨大ファイル/自動生成物検知 | `ai_ignore_guideline.md` |
 | 不可逆操作・DBバックアップ判断 | `reversible_work_principles.md` |
 | 外部DL等・未信頼ディレクトリ操作 | `security_untrusted_paths.md` |
+| 外部リポジトリのクローン・初回実行（install / test）前 | `external_repo_clone_safety.md`, `security_untrusted_paths.md` |
 | `LOCAL_CONTEXT.md` / `LOCAL_LOG.md` 運用 | `prompt_caching_guideline.md` |
 | 詳細リファレンス | `character_personas.md`, `vcs_jujutsu_priority.md`, `model_escalation_strategy.md`, `quick_commands.md`, `anti_hallucination_guideline.md` |
