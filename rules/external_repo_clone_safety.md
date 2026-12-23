@@ -11,6 +11,7 @@
 
 - `security_untrusted_paths.md`: Downloads / 一時ディレクトリ等での間接プロンプトインジェクション対策
 - `dependency_hygiene_and_audit.md`: インストール後の依存関係の脆弱性監査
+- `verification_gate_guideline.md`: MCP・プラグイン・スキル等の外部連携を導入する際の権限・信頼性チェック
 - 本ガイドライン: その手前、外部コードを初めて実行する前の関門
 
 ---
@@ -23,10 +24,12 @@
 - 設定ファイル（`postcss.config.*`、`eslint.config.*`、`vite.config.*`、`tailwind.config.*` 等）に
   異常に長い1行・右端に寄せたコードがないか
 - `package.json` の `scripts` に見慣れないコマンド（`preinstall` / `postinstall` / `prepare`）がないか
+- Node.js 以外の定番発火点（`.vscode/tasks.json`、`.envrc`、`Makefile` / `justfile`、Python の `conftest.py` / `setup.py` / `pyproject.toml`、Rust の `build.rs`、`go generate` 等）に不審な処理がないか
 
 ## 2. クローン後・実行前（まだ何も回さない）
 
 - 設定ファイル類を目視する。特に横スクロールしないと見えない右端
+- 目視だけに頼らず、長大行や隠れた末尾コードを機械的にスキャンする（例: `awk 'length > 200 {print FILENAME ":" FNR " (len=" length ")"}' *.config.* package.json`）
 - `.npmrc` / `.yarnrc` 等に不審なレジストリ指定がないか
 - 依存関係のインストールはスクリプト無効で開始する（例: `npm install --ignore-scripts`。
   pnpm / yarn も同様の設定を使う）。スクリプト有効化は中身を確認してから
@@ -43,3 +46,11 @@
 - **駆除より先にトークン失効**: GitHub トークン、npm トークン、SSH鍵を先に無効化・再発行する
 - 自分のリポジトリへの不審な push / force-push がないか確認する
 - パッケージマネージャ本体（npm 等）が改変されていないか疑い、クリーンな環境で入れ直す
+
+## 5. AI エージェントの行動規範
+
+外部リポジトリのクローンや初回実行（`install` / `test` / ビルド等）を依頼された場合、エージェントは以下を遵守します。
+
+- **読む作業と実行作業を分離する**: クローン直後に自動で `npm install`・`pytest`・`npm test` 等を実行しない。まず設定ファイル・ライフサイクルスクリプト・長大行の有無を静的確認する。
+- **実行前の確認ゲート**: 初回の依存インストールやテスト実行の前には、不審点の有無と隔離環境（サンドボックス／コンテナ／スクリプト無効化オプション）での実行方針をユーザーへ提示し、合意を得てから実行する。
+- **不審点検知時の即停止**: 難読化コード・不審な外部通信・想定外の `postinstall` 等を検知した場合は一切実行せず、該当箇所（ファイルパスと行番号）を報告して作業を停止する。
