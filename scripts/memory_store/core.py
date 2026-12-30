@@ -11,6 +11,8 @@ import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
+import shlex
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from .models import (
     MemoryRecord,
@@ -19,6 +21,7 @@ from .models import (
     RetrievalPolicy,
     SCHEMA_VERSION,
     SensitiveFinding,
+    SyncStatus,
     VALID_CONFLICT_STRATEGIES,
     VALID_FROM_PERSONAS,
     VALID_KINDS,
@@ -101,6 +104,38 @@ def _reject_nul(value: str, field_name: str) -> None:
 def _reject_control_chars(value: str, field_name: str) -> None:
     if _CONTROL_CHARS_RE.search(value):
         raise MemoryValidationError(f"{field_name} must not contain control characters.")
+
+
+def _check_json_depth(value: object, max_depth: int = 16) -> None:
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if depth > max_depth:
+            raise MemoryValidationError(f"JSON nesting depth exceeds limit ({max_depth}).")
+        if isinstance(current, dict):
+            for child in current.values():
+                if isinstance(child, (dict, list)):
+                    stack.append((child, depth + 1))
+        elif isinstance(current, list):
+            for child in current:
+                if isinstance(child, (dict, list)):
+                    stack.append((child, depth + 1))
+
+
+def split_jsonl_lines(text: str) -> list[str]:
+    """Split JSONL text strictly on LF/CRLF so U+2028/U+2029 stay intact."""
+    return [line.rstrip("\r") for line in text.split("\n")]
+
+
+def _inline_code(value: str) -> str:
+    """Wrap text in a CommonMark inline code span safe against embedded backticks."""
+    runs = re.findall(r"`+", value)
+    if not runs:
+        if value.startswith(" ") or value.endswith(" "):
+            return f"` {value} `"
+        return f"`{value}`"
+    fence = "`" * (max(len(r) for r in runs) + 1)
+    return f"{fence} {value} {fence}"
 
 
 def parse_iso_timestamp_utc(value: str, field_name: str = "timestamp") -> datetime:
@@ -332,15 +367,22 @@ def serialize_export_line(record: MemoryRecord) -> str:
         "created_at": record.created_at,
         "updated_at": record.updated_at,
     }
-    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return encoded.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 def parse_import_line(line: str, line_no: int) -> dict[str, object]:
     """Parse and strictly validate a single JSONL import line."""
     try:
         raw = json.loads(line)
-    except json.JSONDecodeError as exc:
-        raise MemoryValidationError(f"Line {line_no}: invalid JSON ({exc.msg}).") from exc
+    except (json.JSONDecodeError, RecursionError) as exc:
+        msg = exc.msg if isinstance(exc, json.JSONDecodeError) else "nesting too deep"
+        raise MemoryValidationError(f"Line {line_no}: invalid JSON ({msg}).") from exc
+
+    try:
+        _check_json_depth(raw, max_depth=16)
+    except MemoryValidationError as exc:
+        raise MemoryValidationError(f"Line {line_no}: {exc}") from exc
 
     if not isinstance(raw, dict):
         raise MemoryValidationError(f"Line {line_no}: JSON value must be an object.")
@@ -349,9 +391,10 @@ def parse_import_line(line: str, line_no: int) -> dict[str, object]:
     if missing:
         raise MemoryValidationError(f"Line {line_no}: missing keys: {sorted(missing)}.")
 
-    if raw["schema_version"] != SCHEMA_VERSION or isinstance(raw["schema_version"], bool):
+    schema_ver = raw["schema_version"]
+    if isinstance(schema_ver, bool) or not isinstance(schema_ver, int) or schema_ver != SCHEMA_VERSION:
         raise MemoryValidationError(
-            f"Line {line_no}: unsupported schema_version {raw['schema_version']!r}."
+            f"Line {line_no}: unsupported schema_version {schema_ver!r}."
         )
 
     try:
@@ -426,7 +469,7 @@ def _logical_tuple_from_record(rec: MemoryRecord) -> tuple[object, ...]:
         rec.status,
         rec.superseded_by,
         rec.confidence,
-        rec.created_at,
+        parse_iso_timestamp_utc(rec.created_at, "created_at"),
     )
 
 
@@ -443,7 +486,7 @@ def _logical_tuple_from_dict(data: Mapping[str, object]) -> tuple[object, ...]:
         data["status"],
         data["superseded_by"],
         data["confidence"],
-        data["created_at"],
+        parse_iso_timestamp_utc(str(data["created_at"]), "created_at"),
     )
 
 
@@ -476,10 +519,147 @@ def plan_import_merge(
     return MergeDecision("conflict", "same updated_at with different content")
 
 
+def _format_host_port(hostname: str, port: int | None) -> str:
+    host = f"[{hostname}]" if ":" in hostname else hostname
+    if port is None:
+        return host
+    return f"{host}:{port}"
+
+
+def sanitize_remote_url(raw_url: str) -> str:
+    """Strip credentials, queries, and fragments from Git/jj remote URLs."""
+    if not isinstance(raw_url, str):
+        raise MemoryValidationError("remote URL must be a string.")
+    _reject_control_chars(raw_url, "remote_url")
+    cleaned = raw_url.strip()
+    if not cleaned:
+        raise MemoryValidationError("remote URL must not be empty.")
+
+    if "://" not in cleaned:
+        # Strip query/fragment and any password from SCP-like remotes.
+        without_qf = cleaned.split("#", 1)[0].split("?", 1)[0]
+        if "@" not in without_qf:
+            return without_qf
+        userinfo, host_part = without_qf.rsplit("@", 1)
+        if not host_part:
+            raise MemoryValidationError("Invalid remote URL: missing hostname.")
+        decoded_user = unquote(userinfo)
+        _reject_control_chars(decoded_user, "remote_url")
+        safe_user = decoded_user.split(":", 1)[0]
+        if not safe_user:
+            return host_part
+        return f"{safe_user}@{host_part}"
+
+    try:
+        parts = urlsplit(cleaned)
+        hostname = parts.hostname
+        port = parts.port
+    except ValueError as exc:
+        raise MemoryValidationError(f"Invalid remote URL: {exc}") from exc
+
+    if not hostname:
+        raise MemoryValidationError("Invalid remote URL: missing hostname.")
+
+    scheme = parts.scheme.lower()
+    host_port = _format_host_port(hostname, port)
+
+    if scheme == "ssh" and parts.username:
+        decoded_user = unquote(parts.username)
+        _reject_control_chars(decoded_user, "remote_url")
+        safe_user = decoded_user.split(":", 1)[0]
+        netloc = f"{safe_user}@{host_port}" if safe_user else host_port
+    else:
+        netloc = host_port
+
+    return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+
+
+def format_display_path(raw_path: str, home_dir: str) -> str:
+    """Shorten paths under home_dir to ~/... so local usernames are not exposed."""
+    if not home_dir:
+        return raw_path
+    norm_home = home_dir.rstrip("/\\")
+    if not norm_home:
+        return raw_path
+    if raw_path == norm_home:
+        return "~"
+    if raw_path.startswith(norm_home + "/"):
+        return "~" + raw_path[len(norm_home) :]
+    if raw_path.startswith(norm_home + "\\"):
+        return "~" + raw_path[len(norm_home) :]
+    return raw_path
+
+
+def compute_sync_diff(
+    db_records: Sequence[MemoryRecord],
+    jsonl_rows: Sequence[Mapping[str, object]],
+    *,
+    jsonl_exists: bool,
+    export_blocker_ids: Sequence[str] = (),
+) -> SyncStatus:
+    """Compare DB records against parsed JSONL rows and classify sync differences."""
+    db_by_id: dict[str, MemoryRecord] = {}
+    for rec in db_records:
+        if rec.id in db_by_id:
+            raise MemoryValidationError(f"Duplicate id in db_records: {rec.id!r}.")
+        db_by_id[rec.id] = rec
+
+    jsonl_by_id: dict[str, Mapping[str, object]] = {}
+    for row in jsonl_rows:
+        row_id = str(row["id"])
+        if row_id in jsonl_by_id:
+            raise MemoryValidationError(f"Duplicate id in jsonl_rows: {row_id!r}.")
+        jsonl_by_id[row_id] = row
+
+    in_sync_count = 0
+    db_only: list[str] = []
+    jsonl_only: list[str] = []
+    db_newer: list[str] = []
+    jsonl_newer: list[str] = []
+    conflicts: list[str] = []
+
+    all_ids = sorted(set(db_by_id.keys()) | set(jsonl_by_id.keys()))
+    for mem_id in all_ids:
+        db_rec = db_by_id.get(mem_id)
+        json_row = jsonl_by_id.get(mem_id)
+        if db_rec is not None and json_row is None:
+            db_only.append(mem_id)
+            continue
+        if db_rec is None and json_row is not None:
+            jsonl_only.append(mem_id)
+            continue
+        assert db_rec is not None and json_row is not None
+        if _logical_tuple_from_record(db_rec) == _logical_tuple_from_dict(json_row):
+            in_sync_count += 1
+            continue
+        db_dt = parse_iso_timestamp_utc(db_rec.updated_at, "db.updated_at")
+        json_dt = parse_iso_timestamp_utc(str(json_row["updated_at"]), "jsonl.updated_at")
+        if db_dt > json_dt:
+            db_newer.append(mem_id)
+        elif json_dt > db_dt:
+            jsonl_newer.append(mem_id)
+        else:
+            conflicts.append(mem_id)
+
+    return SyncStatus(
+        jsonl_exists=jsonl_exists,
+        in_sync_count=in_sync_count,
+        db_only_ids=tuple(db_only),
+        jsonl_only_ids=tuple(jsonl_only),
+        db_newer_ids=tuple(db_newer),
+        jsonl_newer_ids=tuple(jsonl_newer),
+        conflict_ids=tuple(conflicts),
+        export_blocker_ids=tuple(sorted(set(export_blocker_ids))),
+    )
+
+
 def render_memory_index(
     records: Sequence[MemoryRecord],
     generated_date: str,
     max_highlights: int = 15,
+    *,
+    sync_jsonl_display: str | None = None,
+    sync_remote_url: str | None = None,
 ) -> str:
     """Render a compact, prefix-cache-friendly Markdown index of active memories."""
     active = [r for r in records if r.status == "active"]
@@ -508,7 +688,7 @@ def render_memory_index(
 
     lines.extend(["", "## Top Tags", ""])
     if top_tags:
-        lines.append(", ".join(f"`{tag}` ({count})" for tag, count in top_tags))
+        lines.append(", ".join(f"{_inline_code(tag)} ({count})" for tag, count in top_tags))
     else:
         lines.append("_(none)_")
 
@@ -523,6 +703,50 @@ def render_memory_index(
             )
     else:
         lines.append("_(no active memories)_")
+
+    if sync_jsonl_display or sync_remote_url:
+        lines.extend(["", "## Sync & Migration", ""])
+        if sync_remote_url:
+            safe_remote = sync_remote_url.replace("\r", "\\r").replace("\n", "\\n")
+            lines.append(f"- Sync Remote: {_inline_code(safe_remote)}")
+        if sync_jsonl_display:
+            safe_display = sync_jsonl_display.replace("\r", "\\r").replace("\n", "\\n")
+            lines.append(f"- Sync JSONL: {_inline_code(safe_display)}")
+        restore_target = sync_jsonl_display or "<path/to/memory.jsonl>"
+        has_newline = "\n" in restore_target or "\r" in restore_target
+        if sync_jsonl_display:
+            if has_newline:
+                safe_oneline = restore_target.replace("\r", "\\r").replace("\n", "\\n")
+                quoted_target = shlex.quote(safe_oneline)
+            elif restore_target.startswith("~/"):
+                rest = restore_target[2:]
+                if any(ch in rest for ch in ('"', "$", "`", "\\")):
+                    quoted_target = '"$HOME/"' + shlex.quote(rest)
+                elif any(ch in rest for ch in (" ", "\t", "'")):
+                    quoted_target = f'"$HOME/{rest}"'
+                else:
+                    quoted_target = restore_target
+            else:
+                quoted_target = shlex.quote(restore_target)
+        else:
+            quoted_target = restore_target
+        cmd_dry = f"python3 scripts/memory_cli.py import --input {quoted_target} --dry-run"
+        cmd_run = f"python3 scripts/memory_cli.py import --input {quoted_target} --strategy strict"
+        fence_len = max(
+            (len(r) for r in re.findall(r"`+", cmd_dry + "\n" + cmd_run)),
+            default=0,
+        )
+        fence = "`" * max(3, fence_len + 1)
+        lines.extend(
+            [
+                "",
+                f"{fence}bash",
+                "# Restore on a new machine after cloning the sync repository",
+                cmd_dry,
+                cmd_run,
+                fence,
+            ]
+        )
 
     lines.extend(
         [

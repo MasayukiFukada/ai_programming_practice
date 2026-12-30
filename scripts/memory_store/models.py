@@ -112,3 +112,25 @@ class ImportSummary:
     kept: int
     conflicts: int
     conflict_records: tuple[dict[str, object], ...]
+
+
+@dataclass(frozen=True)
+class SyncStatus:
+    jsonl_exists: bool
+    in_sync_count: int
+    db_only_ids: tuple[str, ...]
+    jsonl_only_ids: tuple[str, ...]
+    db_newer_ids: tuple[str, ...]
+    jsonl_newer_ids: tuple[str, ...]
+    conflict_ids: tuple[str, ...]
+    export_blocker_ids: tuple[str, ...]
+
+    @property
+    def is_in_sync(self) -> bool:
+        return self.jsonl_exists and not (
+            self.db_only_ids
+            or self.jsonl_only_ids
+            or self.db_newer_ids
+            or self.jsonl_newer_ids
+            or self.conflict_ids
+        )

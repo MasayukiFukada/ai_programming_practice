@@ -5,15 +5,20 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import subprocess
+import tempfile
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from types import TracebackType
 
 from .core import (
     build_search_plan,
+    compute_sync_diff,
     detect_sensitive_findings,
     escape_like_pattern,
+    format_display_path,
     format_fts_query,
     generate_uuidv7,
     normalize_tags,
@@ -21,7 +26,9 @@ from .core import (
     plan_import_merge,
     render_memory_index,
     resolve_retrieval_policy,
+    sanitize_remote_url,
     serialize_export_line,
+    split_jsonl_lines,
     validate_memory_fields,
     validate_scope,
 )
@@ -33,6 +40,7 @@ from .models import (
     SCHEMA_VERSION,
     SensitiveDataError,
     SensitiveFinding,
+    SyncStatus,
     VALID_CONFLICT_STRATEGIES,
     VALID_KINDS,
     VALID_OWNERS,
@@ -46,6 +54,116 @@ def default_db_path() -> Path:
     if env_path:
         return Path(env_path).expanduser()
     return Path.home() / ".local" / "share" / "ai-programming-practice" / "memory.sqlite"
+
+
+def default_sync_jsonl_path() -> Path | None:
+    """Return the configured auto-mirror JSONL path, if any."""
+    env_path = os.environ.get("AGY_MEMORY_SYNC_JSONL", "").strip()
+    if not env_path:
+        return None
+    return Path(env_path).expanduser()
+
+
+def default_sync_exclude_scopes() -> tuple[str, ...]:
+    """Return comma-separated scopes excluded from auto-mirror exports."""
+    raw = os.environ.get("AGY_MEMORY_SYNC_EXCLUDE_SCOPES", "")
+    return tuple(part.strip() for part in raw.split(",") if part.strip())
+
+
+def default_sync_remote_url() -> str | None:
+    """Return the configured sanitized sync repository remote URL, if any."""
+    raw = os.environ.get("AGY_MEMORY_SYNC_REMOTE", "").strip()
+    if not raw:
+        return None
+    return sanitize_remote_url(raw)
+
+
+def _nearest_existing_dir(target_path: Path) -> Path | None:
+    candidate = target_path.expanduser()
+    if candidate.is_file():
+        candidate = candidate.parent
+    while not candidate.exists():
+        parent = candidate.parent
+        if parent == candidate:
+            return None
+        candidate = parent
+    return candidate if candidate.is_dir() else candidate.parent
+
+
+def _run_remote_cmd(args: Sequence[str]) -> str | None:
+    try:
+        proc = subprocess.run(
+            list(args),
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
+def detect_remote_url(target_path: Path) -> str | None:
+    """Auto-detect and sanitize the Git or jj remote URL containing target_path."""
+    repo_dir = _nearest_existing_dir(target_path)
+    if repo_dir is None:
+        return None
+
+    git_origin = _run_remote_cmd(("git", "-C", str(repo_dir), "remote", "get-url", "origin"))
+    if git_origin:
+        return sanitize_remote_url(git_origin)
+
+    git_verbose = _run_remote_cmd(("git", "-C", str(repo_dir), "remote", "-v"))
+    if git_verbose:
+        for line in git_verbose.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[2] == "(fetch)":
+                return sanitize_remote_url(parts[1])
+
+    jj_remotes = _run_remote_cmd(("jj", "--no-pager", "-R", str(repo_dir), "git", "remote", "list"))
+    if jj_remotes:
+        first_url: str | None = None
+        for line in jj_remotes.splitlines():
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+            if parts[0] == "origin":
+                return sanitize_remote_url(parts[1])
+            if first_url is None:
+                first_url = parts[1]
+        if first_url:
+            return sanitize_remote_url(first_url)
+
+    return None
+
+
+def write_text_atomic(path: Path, content: str) -> None:
+    """Atomically write UTF-8 text, preserving symlinks and cleaning up on failure."""
+    target = path.resolve() if path.is_symlink() else path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    replaced = False
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=target.parent,
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp_file:
+            tmp_path = Path(tmp_file.name)
+            tmp_file.write(content)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.replace(tmp_path, target)
+        replaced = True
+    finally:
+        if not replaced and tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 def _utc_now_iso() -> str:
@@ -575,29 +693,33 @@ class MemoryStore:
             )
         return self.get_memory(memory_id)
 
-    def export_jsonl(
+    def _collect_export_records(
         self,
-        output_path: Path | None,
         *,
         scope: str | None = None,
         exclude_scopes: Sequence[str] = (),
         owner: str | None = None,
         include_archived: bool = False,
-        force: bool = False,
-    ) -> tuple[str, int, list[tuple[str, list[SensitiveFinding]]]]:
-        """Export deterministic JSONL sorted by id, blocking secrets and local paths by default."""
+    ) -> tuple[
+        list[MemoryRecord],
+        list[tuple[str, list[SensitiveFinding]]],
+        list[SensitiveFinding],
+    ]:
+        norm_scope = validate_scope(scope) if scope is not None else None
+        norm_excludes = tuple(validate_scope(ex) for ex in exclude_scopes)
+        if owner is not None and owner not in VALID_OWNERS:
+            raise MemoryValidationError(f"Invalid owner: {owner!r}.")
+
         where: list[str] = []
         params: list[object] = []
 
-        if scope is not None:
+        if norm_scope is not None:
             where.append("scope = ?")
-            params.append(validate_scope(scope))
-        for ex in exclude_scopes:
+            params.append(norm_scope)
+        for ex in norm_excludes:
             where.append("scope != ?")
-            params.append(validate_scope(ex))
+            params.append(ex)
         if owner is not None:
-            if owner not in VALID_OWNERS:
-                raise MemoryValidationError(f"Invalid owner: {owner!r}.")
             where.append("owner = ?")
             params.append(owner)
         if not include_archived:
@@ -612,25 +734,45 @@ class MemoryStore:
             r["id"]: _row_to_record(r) for r in rows
         }
 
-        # Include superseded_by closure so exported JSONL stays referentially intact on import.
+        def _matches_boundary(rec: MemoryRecord) -> bool:
+            if norm_scope is not None and rec.scope != norm_scope:
+                return False
+            if rec.scope in norm_excludes:
+                return False
+            if owner is not None and rec.owner != owner:
+                return False
+            return True
+
+        # Include archived superseded_by targets within the same scope/owner boundary.
+        # References crossing excluded scope/owner boundaries are detached in memory only.
         pending = [
             rec.superseded_by
             for rec in records_by_id.values()
             if rec.superseded_by is not None and rec.superseded_by not in records_by_id
         ]
+        excluded_ref_ids: set[str] = set()
         while pending:
             ref_id = pending.pop()
-            if ref_id in records_by_id:
+            if ref_id in records_by_id or ref_id in excluded_ref_ids:
                 continue
             ref_row = self._conn.execute(
                 "SELECT * FROM memories WHERE id = ?", (ref_id,)
             ).fetchone()
             if ref_row is None:
+                excluded_ref_ids.add(ref_id)
                 continue
             ref_rec = _row_to_record(ref_row)
+            if not _matches_boundary(ref_rec):
+                excluded_ref_ids.add(ref_id)
+                continue
             records_by_id[ref_rec.id] = ref_rec
             if ref_rec.superseded_by is not None and ref_rec.superseded_by not in records_by_id:
                 pending.append(ref_rec.superseded_by)
+
+        if excluded_ref_ids:
+            for rec_id, rec in list(records_by_id.items()):
+                if rec.superseded_by in excluded_ref_ids:
+                    records_by_id[rec_id] = replace(rec, superseded_by=None)
 
         records = [records_by_id[k] for k in sorted(records_by_id.keys())]
 
@@ -644,16 +786,139 @@ class MemoryStore:
                 flagged.append((rec.id, findings))
                 all_findings.extend(findings)
 
+        return records, flagged, all_findings
+
+    def export_jsonl(
+        self,
+        output_path: Path | None,
+        *,
+        scope: str | None = None,
+        exclude_scopes: Sequence[str] = (),
+        owner: str | None = None,
+        include_archived: bool = False,
+        force: bool = False,
+    ) -> tuple[str, int, list[tuple[str, list[SensitiveFinding]]]]:
+        """Export deterministic JSONL sorted by id, blocking secrets and local paths by default."""
+        records, flagged, all_findings = self._collect_export_records(
+            scope=scope,
+            exclude_scopes=exclude_scopes,
+            owner=owner,
+            include_archived=include_archived,
+        )
+
         if all_findings and not force:
             _raise_on_findings(all_findings, "export")
 
         lines = [serialize_export_line(rec) for rec in records]
         content = ("\n".join(lines) + "\n") if lines else ""
         if output_path is not None:
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(content, encoding="utf-8")
+            write_text_atomic(output_path, content)
 
         return content, len(records), flagged
+
+    def sync_status(
+        self,
+        jsonl_path: Path,
+        *,
+        scope: str | None = None,
+        exclude_scopes: Sequence[str] = (),
+        owner: str | None = None,
+        include_archived: bool = False,
+    ) -> SyncStatus:
+        """Compare DB records selected for export against an existing JSONL mirror."""
+        records, flagged, _ = self._collect_export_records(
+            scope=scope,
+            exclude_scopes=exclude_scopes,
+            owner=owner,
+            include_archived=include_archived,
+        )
+        blocker_ids = [rec_id for rec_id, _ in flagged]
+
+        if not jsonl_path.exists():
+            return compute_sync_diff(
+                records,
+                (),
+                jsonl_exists=False,
+                export_blocker_ids=blocker_ids,
+            )
+
+        norm_scope = validate_scope(scope) if scope is not None else None
+        norm_excludes = tuple(validate_scope(ex) for ex in exclude_scopes)
+        if owner is not None and owner not in VALID_OWNERS:
+            raise MemoryValidationError(f"Invalid owner: {owner!r}.")
+
+        try:
+            raw_text = jsonl_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise MemoryValidationError(f"JSONL mirror is not valid UTF-8: {exc}") from exc
+
+        parsed_rows: list[dict[str, object]] = []
+        seen_ids: set[str] = set()
+        for idx, raw_line in enumerate(split_jsonl_lines(raw_text), start=1):
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+            item = parse_import_line(stripped, idx)
+            mem_id = str(item["id"])
+            if mem_id in seen_ids:
+                raise MemoryValidationError(f"Line {idx}: duplicate id in JSONL mirror: {mem_id!r}.")
+            seen_ids.add(mem_id)
+            parsed_rows.append(item)
+
+        # Apply the same scope/owner/archive boundary filter to JSONL rows.
+        filtered_by_id: dict[str, dict[str, object]] = {}
+        all_rows_by_id = {str(r["id"]): r for r in parsed_rows}
+        for item in parsed_rows:
+            if norm_scope is not None and item["scope"] != norm_scope:
+                continue
+            if item["scope"] in norm_excludes:
+                continue
+            if owner is not None and item["owner"] != owner:
+                continue
+            if not include_archived and item["status"] == "archived":
+                continue
+            filtered_by_id[str(item["id"])] = item
+
+        # Include referenced archived targets within the same boundary;
+        # detach references crossing out of the boundary to match _collect_export_records.
+        pending = [
+            str(item["superseded_by"])
+            for item in filtered_by_id.values()
+            if item["superseded_by"] is not None and str(item["superseded_by"]) not in filtered_by_id
+        ]
+        excluded_json_ref_ids: set[str] = set()
+        while pending:
+            ref_id = pending.pop()
+            if ref_id in filtered_by_id or ref_id in excluded_json_ref_ids:
+                continue
+            ref_item = all_rows_by_id.get(ref_id)
+            if ref_item is None:
+                excluded_json_ref_ids.add(ref_id)
+                continue
+            if (
+                (norm_scope is not None and ref_item["scope"] != norm_scope)
+                or ref_item["scope"] in norm_excludes
+                or (owner is not None and ref_item["owner"] != owner)
+            ):
+                excluded_json_ref_ids.add(ref_id)
+                continue
+            filtered_by_id[ref_id] = ref_item
+            if ref_item["superseded_by"] is not None and str(ref_item["superseded_by"]) not in filtered_by_id:
+                pending.append(str(ref_item["superseded_by"]))
+
+        if excluded_json_ref_ids:
+            for mem_id, item in list(filtered_by_id.items()):
+                if item["superseded_by"] in excluded_json_ref_ids:
+                    filtered_by_id[mem_id] = {**item, "superseded_by": None}
+
+        filtered_rows = [filtered_by_id[k] for k in sorted(filtered_by_id.keys())]
+
+        return compute_sync_diff(
+            records,
+            filtered_rows,
+            jsonl_exists=True,
+            export_blocker_ids=blocker_ids,
+        )
 
     def import_jsonl(
         self,
@@ -818,8 +1083,29 @@ class MemoryStore:
             conflict_records=tuple(conflicts),
         )
 
-    def render_index_markdown(self, generated_date: str | None = None, max_highlights: int = 15) -> str:
+    def render_index_markdown(
+        self,
+        generated_date: str | None = None,
+        max_highlights: int = 15,
+        *,
+        sync_jsonl_path: Path | None = None,
+        sync_remote_url: str | None = None,
+    ) -> str:
         """Render MEMORY_INDEX.md content for currently active records."""
         date_str = generated_date or datetime.now(timezone.utc).date().isoformat()
         records = self.list_memories(status="active", limit=1000)
-        return render_memory_index(records, generated_date=date_str, max_highlights=max_highlights)
+        display_jsonl: str | None = None
+        resolved_remote: str | None = None
+        if sync_remote_url is not None:
+            resolved_remote = sanitize_remote_url(sync_remote_url)
+        if sync_jsonl_path is not None:
+            display_jsonl = format_display_path(str(sync_jsonl_path), str(Path.home()))
+            if resolved_remote is None:
+                resolved_remote = detect_remote_url(sync_jsonl_path)
+        return render_memory_index(
+            records,
+            generated_date=date_str,
+            max_highlights=max_highlights,
+            sync_jsonl_display=display_jsonl,
+            sync_remote_url=resolved_remote,
+        )

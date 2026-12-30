@@ -29,6 +29,7 @@
   - **[`docs/skills_catalog.md`](docs/skills_catalog.md)** : 全20スキルの担当者・推奨モデル・クイックコマンド早見表です。
   - **[`docs/characters.md`](docs/characters.md)** : 5人のサブエージェント（アゲハ、レイカ、サヨ、コハク、ナユタ）の立ち絵イラスト・アバターアイコン・詳細設定をまとめたビジュアル名鑑です。
   - **[`docs/character_personas_detail.md`](docs/character_personas_detail.md)** : シチュエーション別セリフ集・掛け合い例・Action-First詳細リファレンスです。
+  - **[`docs/memory_architecture.md`](docs/memory_architecture.md)** : ペルソナ2層分割と SQLite 長期記憶・JSONL ミラー同期の全体設計ドキュメントです。
 
 
 ## 導入・セットアップ方法
