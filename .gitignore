@@ -11,6 +11,12 @@ docs/tmp/
 *.sqlite.bak
 *.db.bak
 
+# Local SQLite memory DB and generated index
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+MEMORY_INDEX.md
+
 # Caches and Python/Node artifacts
 .ruff_cache/
 __pycache__/

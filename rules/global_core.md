@@ -73,4 +73,5 @@
 | 外部DL等・未信頼ディレクトリ操作 | `security_untrusted_paths.md` |
 | 外部リポジトリのクローン・初回実行（install / test）前 | `external_repo_clone_safety.md`, `security_untrusted_paths.md` |
 | `LOCAL_CONTEXT.md` / `LOCAL_LOG.md` 運用 | `prompt_caching_guideline.md` |
+| 長期記憶（SQLite）・キャラ別教訓・移行運用 | `memory_management_guideline.md` |
 | 詳細リファレンス | `character_personas.md`, `vcs_jujutsu_priority.md`, `model_escalation_strategy.md`, `quick_commands.md`, `anti_hallucination_guideline.md` |
