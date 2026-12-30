@@ -2,7 +2,7 @@
 # ==============================================================================
 # setup_global.sh: Antigravity グローバル共通基盤セットアップスクリプト
 #
-# 本リポジトリの skills/ rules/ を ~/.gemini/config/ 配下にシンボリックリンクし、
+# 本リポジトリの skills/ rules/ scripts/ を ~/.gemini/config/ 配下にシンボリックリンクし、
 # 軽量コア（rules/global_core.md）をグローバル AGENTS.md へ展開登録します。
 # ==============================================================================
 
@@ -69,6 +69,16 @@ elif [ -e "${GEMINI_CONFIG_DIR}/rules" ]; then
 else
     ln -s "${REPO_ROOT}/rules" "${GEMINI_CONFIG_DIR}/rules"
     echo "✔ rules シンボリックリンクを作成しました -> ${REPO_ROOT}/rules"
+fi
+
+# 3.5. scripts/ のシンボリックリンク作成
+if [ -L "${GEMINI_CONFIG_DIR}/scripts" ]; then
+    echo "✔ scripts シンボリックリンクは既に存在します: $(readlink "${GEMINI_CONFIG_DIR}/scripts")"
+elif [ -e "${GEMINI_CONFIG_DIR}/scripts" ]; then
+    echo "⚠ ${GEMINI_CONFIG_DIR}/scripts が既存のディレクトリ/ファイルとして存在します。スキップします。"
+else
+    ln -s "${REPO_ROOT}/scripts" "${GEMINI_CONFIG_DIR}/scripts"
+    echo "✔ scripts シンボリックリンクを作成しました -> ${REPO_ROOT}/scripts"
 fi
 
 # 4. commands/ のシンボリックリンク作成（~/.gemini/commands 配下）

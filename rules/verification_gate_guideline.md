@@ -44,6 +44,8 @@ AI が実装も検証も担う開発では、「作る手段」と「確かめ�
 2. **中規模（新機能・仕様変更）**: `*_spec.*` / `*.spec.*` を先行作成し、**作成直後にローカル VCS へ自動コミット**して固定する（例: `jj --no-pager commit -m "test(<scope>): add spec tests for ..."`。リモート `push` は行わない）。これにより後続実装の差分に対して `reward_hack_checker.py` が `spec_test_modified` を確実に機械検知できる。ローカルコミットは `jj undo` / `jj squash` で可逆なため自律実行してよい。その後レイカが仕様テスト無変更で実装 → `reward_hack_checker.py` + サヨ独立レビューを実施する。
 3. **高リスク（セキュリティ・同期・パーサー・外部 I/O）**: 上記に加え、サヨによる独立隠しテスト／ファズ（`*_fuzz.*`）およびナユタによるミューテーション／性能定量検証を実施。
 
+- **独立レビュー指摘対応時の追加テスト**: 独立レビューで境界値・回帰テストの追加が必要になった場合も、凍結済みの `*_spec.*` / `*.spec.*` は変更せず、別ファイル（例: `*_review_test.*` / `*.review.test.*`）として追加する。
+
 ### 3-3. 報酬ハック機械ガード
 
 - **編集時ブロック（`scripts/spec_test_guard.sh` / `hooks.json` `PreToolUse`）**: 既に存在する `*_spec.*` / `*.spec.*` ファイルの編集・削除・書き換えコマンドを検知したとき、`decision: "ask"` でユーザー確認を要求する（新規作成・テスト実行・読み取りは許可）。
@@ -51,10 +53,11 @@ AI が実装も検証も担う開発では、「作る手段」と「確かめ�
 
 ```bash
 # 現在の差分を監査（high があれば終了コード 2）
-python3 scripts/reward_hack_checker.py
+# （ai_programming_practice 直下では python3 scripts/reward_hack_checker.py でも可）
+python3 ~/.gemini/config/scripts/reward_hack_checker.py
 
 # medium も含めて厳格チェック + JSON 出力
-python3 scripts/reward_hack_checker.py --strict --json
+python3 ~/.gemini/config/scripts/reward_hack_checker.py --strict --json
 ```
 
 ## 4. テスト提示による目標化への対策
