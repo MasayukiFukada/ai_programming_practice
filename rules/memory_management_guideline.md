@@ -134,3 +134,10 @@ python3 scripts/memory_cli.py export --exclude-scope project:private_work --outp
 # 軽量インデックス生成（秒単位タイムスタンプなし・同期先リモート URL を記載可）
 python3 scripts/memory_cli.py render-index --sync-jsonl <path/to/memory.jsonl> --output MEMORY_INDEX.md
 ```
+
+---
+
+## 7. 見直し期限とミラー整合の定期確認（検討事項）
+
+- 現行スキーマには見直し期限（`review_at` 相当）が無く、古い `fact` / `preference` が高い `confidence` のまま残り続ける可能性がある。棚卸しの合図（件数・時期）と合わせて、`review_at` 相当の列追加を検討すること。追加するまでは、検索結果の `updated_at` が古いレコードは鵜呑みにせず再確認する。
+- 自動ミラーは秘密情報・ローカルパス検知時に終了コード `0` のままスキップされるため、DB と JSONL が静かに乖離し得る。定期的に `sync-status --check` で整合を確認し、未同期（終了コード `3`）があれば原因レコードを修正または除外してからミラーを更新すること。

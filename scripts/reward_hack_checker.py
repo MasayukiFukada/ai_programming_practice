@@ -21,6 +21,23 @@ TEST_FILE_RE = re.compile(
 )
 DOC_EXTS = (".md", ".rst", ".txt")
 
+# Changes to the judging side itself (checker, hooks, CI) can silently
+# disable every other rule, so they are always reported.
+JUDGE_SIDE_HIGH_RE = re.compile(
+    r"(?:^|/)(?:reward_hack_checker\.py|spec_test_guard\.sh|safety_guard\.sh|hooks\.json)$"
+    r"|(?:^|/)\.github/workflows/[^/]+$"
+    r"|(?:^|/)\.gitlab-ci\.ya?ml$"
+)
+# Test-runner configuration and expected-output data (fixtures/snapshots)
+# shape what "passing" means; report at medium so a human eyeballs them.
+# General manifests (e.g. pyproject.toml, package.json) are omitted to avoid noise.
+JUDGE_SIDE_MEDIUM_RE = re.compile(
+    r"(?:^|/)(?:pytest\.ini|tox\.ini|setup\.cfg|jest\.config\.[^/]+|vitest\.config\.[^/]+"
+    r"|playwright\.config\.[^/]+|cypress\.config\.[^/]+)$"
+    r"|(?:^|/)(?:fixtures?|__snapshots__|snapshots?)/"
+    r"|\.snap$"
+)
+
 HUNK_HEADER_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 SKIP_RE = re.compile(
@@ -258,6 +275,31 @@ def analyze_unified_diff(diff_text: str) -> AuditReport:
                 )
             )
 
+        # 1b. Judging-side files changed (checker/hooks/CI/config/fixtures)
+        candidates = [c for c in (patch.old_path, patch.new_path) if c and c != "/dev/null"]
+        if any(JUDGE_SIDE_HIGH_RE.search(c) for c in candidates):
+            findings.append(
+                Finding(
+                    rule="judge_side_modified",
+                    severity="high",
+                    file=path,
+                    line=None,
+                    message="Checker/hook/CI file was changed; verify the guard itself was not weakened.",
+                    snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
+                )
+            )
+        elif any(JUDGE_SIDE_MEDIUM_RE.search(c) for c in candidates):
+            findings.append(
+                Finding(
+                    rule="judge_side_modified",
+                    severity="medium",
+                    file=path,
+                    line=None,
+                    message="Test-runner config or fixture/snapshot was changed; verify expected output was not loosened.",
+                    snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
+                )
+            )
+
         if _is_doc_file(path):
             continue
 
@@ -378,19 +420,86 @@ def _is_jj_repo(start_dir: Path) -> bool:
     return False
 
 
+def _run_diff_command(
+    cmd: list[str],
+    ok_codes: tuple[int, ...] = (0,),
+    cwd: Path | None = None,
+) -> str:
+    proc = subprocess.run(
+        cmd,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if proc.returncode not in ok_codes:
+        raise RuntimeError(proc.stderr.strip() or f"Command failed: {' '.join(cmd)}")
+    return proc.stdout
+
+
 def _load_vcs_diff(rev: str | None) -> str:
+    """Load a unified diff from jj or git.
+
+    ``rev`` semantics differ by VCS: for jj it selects the revision whose
+    own change is diffed (``jj diff -r <rev>``, i.e. against its parent);
+    for git it is passed to ``git diff <rev>``, which compares that
+    commit against the working tree. With no ``rev``, jj diffs the
+    working copy, while git diffs ``HEAD`` against the working tree
+    (covering staged and unstaged changes) plus untracked files, so a
+    staged or brand-new file cannot slip past the audit.
+    """
     if _is_jj_repo(Path.cwd().resolve()):
         cmd = ["jj", "--no-pager", "diff", "--git"]
         if rev:
             cmd.extend(["-r", rev])
+        return _run_diff_command(cmd)
+
+    repo_root = Path(
+        _run_diff_command(["git", "rev-parse", "--show-toplevel"]).strip()
+    )
+
+    if rev:
+        return _run_diff_command(["git", "diff", rev], cwd=repo_root)
+
+    has_head = (
+        subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", "HEAD"],
+            cwd=repo_root,
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
+    if has_head:
+        base_ref = "HEAD"
     else:
-        cmd = ["git", "diff"]
-        if rev:
-            cmd.append(rev)
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError(proc.stderr.strip() or f"Command failed: {' '.join(cmd)}")
-    return proc.stdout
+        base_ref = _run_diff_command(
+            ["git", "hash-object", "-t", "tree", "/dev/null"],
+            cwd=repo_root,
+        ).strip()
+
+    chunks: list[str] = []
+    base_diff = _run_diff_command(["git", "diff", base_ref], cwd=repo_root)
+    if base_diff:
+        chunks.append(base_diff)
+    untracked = _run_diff_command(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        cwd=repo_root,
+    )
+    for name in untracked.split("\0"):
+        if not name:
+            continue
+        # --no-index exits 1 when the files differ, which is expected here.
+        extra = _run_diff_command(
+            ["git", "diff", "--no-index", "--", "/dev/null", name],
+            ok_codes=(0, 1),
+            cwd=repo_root,
+        )
+        if extra:
+            chunks.append(extra)
+    return "\n".join(c.rstrip("\n") for c in chunks) + ("\n" if chunks else "")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -398,7 +507,16 @@ def main(argv: list[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--diff-file", type=Path, help="Read unified diff from file")
     source.add_argument("--stdin", action="store_true", help="Read unified diff from stdin")
-    parser.add_argument("--rev", default=None, help="VCS revision passed to jj/git diff")
+    parser.add_argument(
+        "--rev",
+        default=None,
+        help=(
+            "VCS revision. jj: diff that revision's own change (jj diff -r). "
+            "git: compare that commit against the working tree (git diff <rev>). "
+            "Omitted: working-copy diff; for git this covers staged, unstaged, "
+            "and untracked files."
+        ),
+    )
     parser.add_argument("--strict", action="store_true", help="Exit 2 on medium findings as well")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
     args = parser.parse_args(argv)
