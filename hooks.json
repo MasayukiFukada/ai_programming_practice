@@ -1,4 +1,18 @@
 {
+  "spec-test-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|write_to_file|multi_replace_file_content|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/spec_test_guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
   "safety-guard": {
     "PreToolUse": [
       {
@@ -37,7 +51,7 @@
   "auto-formatter": {
     "PostToolUse": [
       {
-        "matcher": "replace_file_content|write_to_file",
+        "matcher": "edit_file|write_file|replace_file_content|write_to_file|multi_replace_file_content",
         "hooks": [
           {
             "type": "command",

@@ -10,6 +10,9 @@ INPUT_JSON=$(cat)
 
 # 変更対象のファイルパスを抽出
 TARGET_FILE=$(echo "$INPUT_JSON" | grep -o '"TargetFile": *"[^"]*"' | sed -E 's/"TargetFile": *"([^"]*)"/\1/' || true)
+if [ -z "$TARGET_FILE" ]; then
+  TARGET_FILE=$(echo "$INPUT_JSON" | grep -o '"Path": *"[^"]*"' | sed -E 's/"Path": *"([^"]*)"/\1/' || true)
+fi
 
 if [ -n "$TARGET_FILE" ] && [ -f "$TARGET_FILE" ]; then
   # 拡張子に応じたフォーマッタの実行（存在する場合のみ、バックグラウンド/サイレント）
