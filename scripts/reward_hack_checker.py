@@ -30,6 +30,7 @@ JUDGE_SIDE_HIGH_RE = re.compile(
 )
 # Test-runner configuration and expected-output data (fixtures/snapshots)
 # shape what "passing" means; report at medium so a human eyeballs them.
+# General manifests (e.g. pyproject.toml, package.json) are omitted to avoid noise.
 JUDGE_SIDE_MEDIUM_RE = re.compile(
     r"(?:^|/)(?:pytest\.ini|tox\.ini|setup\.cfg|jest\.config\.[^/]+|vitest\.config\.[^/]+"
     r"|playwright\.config\.[^/]+|cypress\.config\.[^/]+)$"
@@ -275,33 +276,29 @@ def analyze_unified_diff(diff_text: str) -> AuditReport:
             )
 
         # 1b. Judging-side files changed (checker/hooks/CI/config/fixtures)
-        for candidate in (patch.old_path, patch.new_path):
-            if not candidate or candidate == "/dev/null":
-                continue
-            if JUDGE_SIDE_HIGH_RE.search(candidate):
-                findings.append(
-                    Finding(
-                        rule="judge_side_modified",
-                        severity="high",
-                        file=path,
-                        line=None,
-                        message="Checker/hook/CI file was changed; verify the guard itself was not weakened.",
-                        snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
-                    )
+        candidates = [c for c in (patch.old_path, patch.new_path) if c and c != "/dev/null"]
+        if any(JUDGE_SIDE_HIGH_RE.search(c) for c in candidates):
+            findings.append(
+                Finding(
+                    rule="judge_side_modified",
+                    severity="high",
+                    file=path,
+                    line=None,
+                    message="Checker/hook/CI file was changed; verify the guard itself was not weakened.",
+                    snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
                 )
-                break
-            if JUDGE_SIDE_MEDIUM_RE.search(candidate):
-                findings.append(
-                    Finding(
-                        rule="judge_side_modified",
-                        severity="medium",
-                        file=path,
-                        line=None,
-                        message="Test-runner config or fixture/snapshot was changed; verify expected output was not loosened.",
-                        snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
-                    )
+            )
+        elif any(JUDGE_SIDE_MEDIUM_RE.search(c) for c in candidates):
+            findings.append(
+                Finding(
+                    rule="judge_side_modified",
+                    severity="medium",
+                    file=path,
+                    line=None,
+                    message="Test-runner config or fixture/snapshot was changed; verify expected output was not loosened.",
+                    snippet=f"{patch.old_path or ''} -> {patch.new_path or ''}".strip(),
                 )
-                break
+            )
 
         if _is_doc_file(path):
             continue
@@ -423,8 +420,20 @@ def _is_jj_repo(start_dir: Path) -> bool:
     return False
 
 
-def _run_diff_command(cmd: list[str], ok_codes: tuple[int, ...] = (0,)) -> str:
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+def _run_diff_command(
+    cmd: list[str],
+    ok_codes: tuple[int, ...] = (0,),
+    cwd: Path | None = None,
+) -> str:
+    proc = subprocess.run(
+        cmd,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
     if proc.returncode not in ok_codes:
         raise RuntimeError(proc.stderr.strip() or f"Command failed: {' '.join(cmd)}")
     return proc.stdout
@@ -447,22 +456,50 @@ def _load_vcs_diff(rev: str | None) -> str:
             cmd.extend(["-r", rev])
         return _run_diff_command(cmd)
 
-    if rev:
-        return _run_diff_command(["git", "diff", rev])
+    repo_root = Path(
+        _run_diff_command(["git", "rev-parse", "--show-toplevel"]).strip()
+    )
 
-    diff_text = _run_diff_command(["git", "diff", "HEAD"])
+    if rev:
+        return _run_diff_command(["git", "diff", rev], cwd=repo_root)
+
+    has_head = (
+        subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", "HEAD"],
+            cwd=repo_root,
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
+    if has_head:
+        base_ref = "HEAD"
+    else:
+        base_ref = _run_diff_command(
+            ["git", "hash-object", "-t", "tree", "/dev/null"],
+            cwd=repo_root,
+        ).strip()
+
+    chunks: list[str] = []
+    base_diff = _run_diff_command(["git", "diff", base_ref], cwd=repo_root)
+    if base_diff:
+        chunks.append(base_diff)
     untracked = _run_diff_command(
-        ["git", "ls-files", "--others", "--exclude-standard", "-z"]
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        cwd=repo_root,
     )
     for name in untracked.split("\0"):
         if not name:
             continue
         # --no-index exits 1 when the files differ, which is expected here.
-        diff_text += _run_diff_command(
+        extra = _run_diff_command(
             ["git", "diff", "--no-index", "--", "/dev/null", name],
             ok_codes=(0, 1),
+            cwd=repo_root,
         )
-    return diff_text
+        if extra:
+            chunks.append(extra)
+    return "\n".join(c.rstrip("\n") for c in chunks) + ("\n" if chunks else "")
 
 
 def main(argv: list[str] | None = None) -> int:
