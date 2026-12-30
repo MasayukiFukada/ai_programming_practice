@@ -50,8 +50,8 @@ ASSERT_RE = re.compile(
     r"\bself\.assert\w+\s*\(|^\s*assert\b|\bexpect\s*\(|\bassert(?:_eq|_ne)?!\s*\("
 )
 
-PY_EXCEPT_RE = re.compile(r"^\s*except(?:\s+[^:]+)?\s*:\s*(?:#.*)?$")
-PY_EXCEPT_ONELINE_RE = re.compile(r"^\s*except(?:\s+[^:]+)?\s*:\s*(?:pass|\.\.\.)\s*(?:#.*)?$")
+PY_EXCEPT_RE = re.compile(r"^[ \t]*except(?::|[ \t][^\r\n:]*:)[ \t]*(?:#.*)?$")
+PY_EXCEPT_ONELINE_RE = re.compile(r"^[ \t]*except(?::|[ \t][^\r\n:]*:)[ \t]*(?:pass|\.\.\.)[ \t]*(?:#.*)?$")
 PY_NOOP_RE = re.compile(r"^\s*(?:pass|\.\.\.)\s*(?:#.*)?$")
 BRACE_EMPTY_CATCH_RE = re.compile(r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}")
 BRACE_CATCH_OPEN_RE = re.compile(r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*(?://.*)?$")
@@ -132,10 +132,9 @@ def _strip_diff_prefix(path: str) -> str:
 
 def _parse_diff_git_header(raw_line: str) -> tuple[str | None, str | None]:
     rest = raw_line[len("diff --git ") :].strip()
-    if rest.startswith('"'):
-        m = re.match(r'^("(?:[^"\\]|\\.)+")\s+("(?:[^"\\]|\\.)+"|\S+)$', rest)
-        if m:
-            return _strip_diff_prefix(m.group(1)), _strip_diff_prefix(m.group(2))
+    m = re.match(r'^("(?:[^"\\]|\\.)+"|\S+)\s+("(?:[^"\\]|\\.)+"|\S+)$', rest)
+    if m:
+        return _strip_diff_prefix(m.group(1)), _strip_diff_prefix(m.group(2))
     parts = rest.split()
     if len(parts) >= 2:
         return _strip_diff_prefix(parts[0]), _strip_diff_prefix(parts[1])
@@ -150,7 +149,10 @@ def _parse_unified_diff(diff_text: str) -> list[_FilePatch]:
     new_rem = 0
     in_hunk = False
 
-    for raw_line in diff_text.splitlines():
+    # Avoid str.splitlines(), which splits on Unicode separators (\u2028, \u2029, \x85)
+    # and would let added lines spoof diff headers.
+    normalized = diff_text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    for raw_line in normalized.split("\n"):
         if raw_line.startswith("diff --git "):
             old_p, new_p = _parse_diff_git_header(raw_line)
             current = _FilePatch(old_path=old_p, new_path=new_p)

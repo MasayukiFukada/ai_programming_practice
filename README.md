@@ -8,7 +8,7 @@
 エージェントが自律的にコンテキストを理解し、適切に動作できるよう、以下の構成で管理します。
 
 - `rules/` : 全体的なコーディング規約やアーキテクチャのルールを配置します。
-  - プロジェクト全体で適用すべき制約（例: **グローバル常時展開用の軽量コア (`global_core.md`)**、**VSA指針 (`vertical_slice_architecture.md`)**、**ドキュメントライフサイクル指針 (`document_lifecycle.md`)**、ハルシネーション対策 (`anti_hallucination_guideline.md`)、**Jujutsu優先指針 (`vcs_jujutsu_priority.md`)**、**クイックコマンド指針 (`quick_commands.md`)**、**プロンプトキャッシング＆トークン最適化指針 (`prompt_caching_guideline.md`)**、**長期記憶（SQLite）管理指針 (`memory_management_guideline.md`)**、**キャラクターペルソナルール (`character_personas.md`)**、**キャラクター別 行動規範ディレクトリ (`personas/`・1人1ファイル＋`_common.md`、一覧インデックス: `character_refine.md`)**、**能動的モデル活用＆サブエージェント協調指針 (`model_escalation_strategy.md`)**、**厳密コードレビュー指針 (`code_review_guideline.md`)** など）
+  - プロジェクト全体で適用すべき制約（例: **グローバル常時展開用の軽量コア (`global_core.md`)**、**VSA指針 (`vertical_slice_architecture.md`)**、**ドキュメントライフサイクル指針 (`document_lifecycle.md`)**、ハルシネーション対策 (`anti_hallucination_guideline.md`)、**Jujutsu優先指針 (`vcs_jujutsu_priority.md`)**、**クイックコマンド指針 (`quick_commands.md`)**、**プロンプトキャッシング＆トークン最適化指針 (`prompt_caching_guideline.md`)**、**検証ゲート・独立検証指針 (`verification_gate_guideline.md`)**、**長期記憶（SQLite）管理指針 (`memory_management_guideline.md`)**、**キャラクターペルソナルール (`character_personas.md`)**、**キャラクター別 行動規範ディレクトリ (`personas/`・1人1ファイル＋`_common.md`、一覧インデックス: `character_refine.md`)**、**能動的モデル活用＆サブエージェント協調指針 (`model_escalation_strategy.md`)**、**厳密コードレビュー指針 (`code_review_guideline.md`)** など）
 - `skills/` : 特定のタスクを実行するためのエージェント用手順書（スキル）を配置します。全20スキルの早見表は **[`docs/skills_catalog.md`](docs/skills_catalog.md)** を参照してください。
   - 各スキルはディレクトリ単位で管理し、中に `SKILL.md` を配置します。
   - **アゲハ (Gal / Planner)**: 計画立案 (`plan_formulation`)、要件ヒアリング (`interview_requirements`)、UI/UXツッコミ (`critique_ux_flow`)
@@ -21,7 +21,7 @@
   - `LOCAL_CONTEXT.template.md` : 個人開発やローカル環境でトークン消費を抑えつつAIにプロジェクト仕様（準静的）を渡すための雛形です（`.gitignore` 推奨）。
   - `LOCAL_LOG.template.md` : 直近の作業履歴や決定事項を末尾追記（Append-Only）形式で安全に蓄積し、Prefixキャッシュを保護するための雛形です（`.gitignore` 推奨）。
 - `hooks.json` / `scripts/` : AIライフサイクルに連動する安全ガード・自動化スクリプトです。
-  - **グローバル環境一括セットアップ（`setup_global.sh`）**、危険コマンドの事前ブロック/確認（`safety_guard.sh`）、**既存仕様テスト編集ガード（`spec_test_guard.sh`）**、**報酬ハック静的差分チェッカー（`reward_hack_checker.py`）**、エラー連続検知＆ユーザー相談介入（`error_*.sh`）、ファイル保存時の自動整形（`auto_formatter.sh`）、大元リポジトリの最新更新検知（`check_submodule_update.sh`）、**コード変更時のドキュメント更新リマインダー（`doc_drift_checker.sh`）**、**サヨの抜き打ちストレステスト検知（`surprise_test_checker.sh`）**、**長期記憶 SQLite CLI（`memory_cli.py` / `memory_store/`）** を提供します。
+  - **グローバル環境一括セットアップ（`setup_global.sh`）**、危険コマンドの事前ブロック/確認（`safety_guard.sh`）、**既存仕様テスト編集ガード（`spec_test_guard.sh`）**、**報酬ハック静的差分チェッカー（`reward_hack_checker.py`：判定側ファイル変更検知・git ステージ済み／未追跡ファイル監査対応）**、エラー連続検知＆ユーザー相談介入（`error_*.sh`）、ファイル保存時の自動整形（`auto_formatter.sh`）、大元リポジトリの最新更新検知（`check_submodule_update.sh`）、**コード変更時のドキュメント更新リマインダー（`doc_drift_checker.sh`）**、**サヨの抜き打ちストレステスト検知（`surprise_test_checker.sh`）**、**長期記憶 SQLite CLI（`memory_cli.py` / `memory_store/`）** を提供します。
 - `commands/` : Antigravity / Gemini CLI のカスタムスラッシュコマンド（`.toml`）を配置します。
   - `i-have-adhd.toml` : ペルソナと融合したAction-First（認知負荷低減＆タスク極小ステップ化）モード。
 - `docs/` : ドキュメントおよびアセット配置ディレクトリです。

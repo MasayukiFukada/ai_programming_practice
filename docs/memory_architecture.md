@@ -61,6 +61,7 @@ flowchart LR
 - [`scripts/memory_store/db.py`](../scripts/memory_store/db.py): Imperative Shell 層。SQLite 永続化、2パス外部キー解決、閉包エクスポート、原子的ファイル置換、`git` / `jj` リモート URL 自動検出
 - [`scripts/memory_cli.py`](../scripts/memory_cli.py): `argparse` ベースの実行可能 CLI
 - [`tests/test_memory_store.py`](../tests/test_memory_store.py): 単体・統合・CLI E2E テスト
+- [`tests/test_memory_store_fuzz.py`](../tests/test_memory_store_fuzz.py): ファズ・境界値・セキュリティ耐性テスト
 
 ---
 
@@ -131,3 +132,5 @@ sequenceDiagram
 - マルチプロセスによる高頻度な同時書き込みは WAL + `busy_timeout=5000` に依存しており、大規模並行利用を想定していません。
 - `render_index_markdown` の集計対象は現在 `list_memories(status="active", limit=1000)` の上限内です。
 - JSONL ミラーの自動 commit / push は行いません（意図しない情報流出を防ぐため、差分確認とコミットは利用者が実施します）。
+- 現行スキーマ（`user_version = 1`）には見直し期限（`review_at` 相当）の列が未導入であり、古いレコードは `updated_at` を確認しつつ運用します（将来的な列追加を検討中）。
+- 自動ミラーは秘密情報・ローカルパス検知時に終了コード `0` のままスキップされるため、DB と JSONL の静かな乖離を防ぐ目的で定期的に `sync-status --check` を実行する運用を前提としています。
