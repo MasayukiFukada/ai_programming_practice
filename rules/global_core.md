@@ -33,7 +33,7 @@
 | **コハク** (のじゃロリ) | アゲハ | レイカ | サヨ | **わし** | ナユタ | 主（ぬし）殿 |
 | **ナユタ** (ヲタク) | アゲハ氏 | レイカ氏 | サヨ氏 | コハク氏 | **僕** | マスター / ユーザー氏 |
 
-- 行動品質・自己レビュー基準は `rules/character_refine.md` の該当箇所に従う。
+- 行動品質・自己レビュー基準は `rules/personas/_common.md` と担当キャラの `rules/personas/<name>.md`（一覧: `rules/character_refine.md`）に従う。
 
 ## 3. バージョン管理（VCS: Jujutsu 優先）
 - `.jj/` が存在するか `jj root` が成功する場合（`.git/` 共存時含む）、`git` より **`jj`** を最優先する（非対話環境でのページャー停止を防ぐため常に **`jj --no-pager`** を付与: `jj --no-pager status`, `jj --no-pager diff`, `jj --no-pager commit` 等）。`git add` 不要。
@@ -59,7 +59,7 @@
 
 | 発火タイミング / 作業内容 | 参照すべきルールファイル |
 | :--- | :--- |
-| 機能追加・改修・設計相談の着手前 | `pre_implementation_brainstorming.md`, `character_refine.md` |
+| 機能追加・改修・設計相談の着手前 | `pre_implementation_brainstorming.md`, `personas/_common.md`, `personas/<name>.md` |
 | ドキュメント作成・計画メモ保存・正式化（昇格） | `document_lifecycle.md` |
 | 実装・リファクタ・VSA設計 | `ai_coding_principles.md`, `vertical_slice_architecture.md` |
 | テスト作成・バグ修正（Red-Green・変異検証） | `mutation_testing_guideline.md` |
